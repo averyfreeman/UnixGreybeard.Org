@@ -1,0 +1,3 @@
+[submodule "content"]
+	path = content
+	url = ../Create_google_takeout_pipeline_in_python.git

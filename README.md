@@ -27,10 +27,9 @@ pnpm test:e2e
 
 Do not edit files under `content/` from this parent project.
 
-The local `.gitmodules` entry points at the sibling bare repository
-`../Create_google_takeout_pipeline_in_python.git`. Replace that URL with the
-content repository's hosted remote before publishing this website repository.
-Fresh local checkouts can initialize it with:
+The `.gitmodules` entry points at the sibling GitHub repository
+`Airflow-AI_Search-to-Blog-Article-Pipeline`. Fresh local checkouts can
+initialize it with:
 
 ```sh
 git submodule update --init --recursive

@@ -28,7 +28,8 @@ This project uses Next.js 16 App Router, React Server Components, TypeScript str
 
 - Use `@next/mdx` for local `.md` and `.mdx` rendering.
 - Keep global MDX component mappings in `mdx-components.tsx`.
-- Treat `content/articles/` as a read-only submodule source.
+- Treat `content/articles/` as a read-only private submodule source.
+- Treat `content/pipeline/` as a read-only public pipeline submodule; the site does not execute its Python code.
 - Keep editable project profiles under the top-level `projects/` directory.
 - MDX components should be accessible by default and avoid layout-breaking raw HTML.
 

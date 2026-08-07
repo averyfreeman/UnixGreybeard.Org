@@ -20,16 +20,17 @@ pnpm test:e2e
 
 ## Content
 
-- Articles are read from the read-only git submodule at `content/articles/`.
+- Articles are read from the private, read-only git submodule at `content/articles/`.
+- The public Python/Airflow project is available separately at `content/pipeline/`.
 - Project profiles are read from `projects/`; drop a `.md` or `.mdx` file there with the same frontmatter shape as the existing five profiles.
 - Article `Tags` frontmatter is aggregated at build/dev time for the Articles tag cloud and filter.
 - Relative article attachments are served through the constrained `/article-assets/` route.
 
 Do not edit files under `content/` from this parent project.
 
-The `.gitmodules` entry points at the sibling GitHub repository
-`Airflow-AI_Search-to-Blog-Article-Pipeline`. Fresh local checkouts can
-initialize it with:
+The `.gitmodules` entries point at the hosted pipeline and private article
+repositories. A checkout needs GitHub access to the private article repository.
+After authenticating, initialize both submodules with:
 
 ```sh
 git submodule update --init --recursive

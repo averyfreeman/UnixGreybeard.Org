@@ -7,7 +7,11 @@ const articlesDirectory = path.join(process.cwd(), "content/articles");
 const EXCLUDED_DIRECTORIES = new Set(["_article_pipeline", "__pycache__"]);
 
 /** Individual files that live beside articles but are not articles. */
-const EXCLUDED_FILES = new Set(["article_surgeon_progress_tree.md"]);
+const EXCLUDED_FILES = new Set([
+  "README.md",
+  "README.mdx",
+  "article_surgeon_progress_tree.md",
+]);
 
 /** Frontmatter tags that carry no editorial meaning. */
 const NOISE_TAGS = new Set(["search", "ai_mode", "ai mode", "aimode"]);
@@ -33,6 +37,10 @@ export type Article = ArticleSummary & {
 
 function isMarkdown(fileName: string) {
   return fileName.endsWith(".md") || fileName.endsWith(".mdx");
+}
+
+function isExcludedFile(fileName: string) {
+  return EXCLUDED_FILES.has(fileName);
 }
 
 function stripExtension(fileName: string) {
@@ -184,7 +192,7 @@ function collectSlugs(directory: string, prefix = ""): string[] {
 
     if (!entry.isFile()) continue;
     if (!isMarkdown(entry.name)) continue;
-    if (EXCLUDED_FILES.has(entry.name)) continue;
+    if (isExcludedFile(entry.name)) continue;
 
     const base = stripExtension(entry.name);
     slugs.push(prefix ? `${prefix}/${base}` : base);
@@ -214,7 +222,8 @@ function isSafeSlug(slug: string) {
   }
   if (segments.some((segment) => EXCLUDED_DIRECTORIES.has(segment)))
     return false;
-  return !EXCLUDED_FILES.has(`${segments.at(-1)}.md`);
+  const fileName = segments.at(-1) ?? "";
+  return !isExcludedFile(`${fileName}.md`) && !isExcludedFile(`${fileName}.mdx`);
 }
 
 function readArticleBySlug(slug: string): Article | null {

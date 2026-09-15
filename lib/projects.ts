@@ -4,6 +4,7 @@ import matter from "gray-matter";
 
 const projectsDirectory = path.join(process.cwd(), "projects");
 
+/** Describes the `Project` data contract. */
 export type Project = {
   slug: string;
   title: string;
@@ -21,6 +22,7 @@ export type Project = {
   content: string;
 };
 
+/** Describes the `ProjectSummary` data contract. */
 export type ProjectSummary = Omit<Project, "content"> & {
   readmePreview: string;
 };
@@ -119,10 +121,12 @@ function toSummary(project: Project): ProjectSummary {
   };
 }
 
+/** Handles the `getProjectSlugs` operation. */
 export function getProjectSlugs(): string[] {
   return collectSlugs(projectsDirectory).sort();
 }
 
+/** Handles the `getProject` operation. */
 export function getProject(slug: string): Project | null {
   const filePath = resolveProjectPath(slug);
   if (!filePath) return null;
@@ -152,6 +156,7 @@ export function getProject(slug: string): Project | null {
   }
 }
 
+/** Handles the `resolveProjectReadmeUrl` operation. */
 export function resolveProjectReadmeUrl(url: string, baseUrl: string) {
   if (!baseUrl || /^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(url)) return url;
 
@@ -162,6 +167,7 @@ export function resolveProjectReadmeUrl(url: string, baseUrl: string) {
   }
 }
 
+/** Handles the `getAllProjects` operation. */
 export function getAllProjects(): ProjectSummary[] {
   return getProjectSlugs()
     .map(getProject)
@@ -173,10 +179,12 @@ export function getAllProjects(): ProjectSummary[] {
     });
 }
 
+/** Handles the `getProjectBySegments` operation. */
 export function getProjectBySegments(segments: string[]): Project | null {
   return getProject(segments.join("/"));
 }
 
+/** Handles the `getProjectNeighbors` operation. */
 export function getProjectNeighbors(slug: string): {
   previous: ProjectSummary | null;
   next: ProjectSummary | null;

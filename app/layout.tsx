@@ -12,11 +12,13 @@ import { Footer } from "@/components/footer";
 import { getArticleCount } from "@/lib/articles";
 import "./globals.css";
 
+/** Shared `metadata` configuration or API value. */
 export const metadata: Metadata = {
   title: "UnixGreybeard Dot Org",
   description: "Markdown articles and projects from Avery Freeman.",
 };
 
+/** Handles the `RootLayout` operation. */
 export default function RootLayout({
   children,
 }: Readonly<{

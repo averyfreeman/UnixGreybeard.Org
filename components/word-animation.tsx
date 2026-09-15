@@ -4,6 +4,7 @@ interface WordAnimationProps {
   delay?: number;
 }
 
+/** Handles the `WordAnimation` operation. */
 export function WordAnimation({
   children,
   className = "",

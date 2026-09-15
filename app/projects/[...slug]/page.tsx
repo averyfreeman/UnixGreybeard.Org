@@ -14,10 +14,12 @@ type ProjectPageProps = {
   params: Promise<{ slug: string[] }>;
 };
 
+/** Handles the `generateStaticParams` operation. */
 export function generateStaticParams() {
   return getProjectSlugs().map((slug) => ({ slug: slug.split("/") }));
 }
 
+/** Handles the `generateMetadata` operation. */
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
@@ -31,6 +33,7 @@ export async function generateMetadata({
   };
 }
 
+/** Handles the `ProjectPage` operation. */
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const project = getProjectBySegments((await params).slug);
   if (!project) notFound();

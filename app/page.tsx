@@ -1,5 +1,6 @@
 import { HeroPanel } from "@/components/hero-panel";
 
+/** Handles the `Home` operation. */
 export default function Home() {
   return (
     <>

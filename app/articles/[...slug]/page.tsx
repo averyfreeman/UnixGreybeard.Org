@@ -15,10 +15,12 @@ type ArticlePageProps = {
   params: Promise<{ slug: string[] }>;
 };
 
+/** Handles the `generateStaticParams` operation. */
 export function generateStaticParams() {
   return getArticleSlugs().map((slug) => ({ slug: slug.split("/") }));
 }
 
+/** Handles the `generateMetadata` operation. */
 export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
@@ -37,6 +39,7 @@ export async function generateMetadata({
   };
 }
 
+/** Handles the `ArticlePage` operation. */
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
   const article = getArticleBySegments(slug);

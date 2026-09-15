@@ -16,6 +16,7 @@ const EXCLUDED_FILES = new Set([
 /** Frontmatter tags that carry no editorial meaning. */
 const NOISE_TAGS = new Set(["search", "ai_mode", "ai mode", "aimode"]);
 
+/** Describes the `ArticleSummary` data contract. */
 export type ArticleSummary = {
   /** Path-based slug, e.g. `ai_computing/2026-06-14_05_20_are_any_pcs`. */
   slug: string;
@@ -31,6 +32,7 @@ export type ArticleSummary = {
   tags: string[];
 };
 
+/** Describes the `Article` data contract. */
 export type Article = ArticleSummary & {
   content: string;
 };
@@ -264,10 +266,12 @@ function readArticleBySlug(slug: string): Article | null {
   };
 }
 
+/** Handles the `getArticleSlugs` operation. */
 export function getArticleSlugs(): string[] {
   return collectSlugs(articlesDirectory).sort();
 }
 
+/** Handles the `getAllArticles` operation. */
 export function getAllArticles(): ArticleSummary[] {
   return getArticleSlugs()
     .map(readArticleBySlug)
@@ -287,6 +291,7 @@ export function getAllArticles(): ArticleSummary[] {
     });
 }
 
+/** Handles the `getArticleCount` operation. */
 export function getArticleCount(): number {
   return getArticleSlugs().length;
 }
@@ -306,15 +311,18 @@ export function getAllTags(): { tag: string; count: number }[] {
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 }
 
+/** Handles the `getArticle` operation. */
 export function getArticle(slug: string): Article | null {
   if (!isSafeSlug(slug)) return null;
   return readArticleBySlug(slug);
 }
 
+/** Handles the `getArticleBySegments` operation. */
 export function getArticleBySegments(segments: string[]): Article | null {
   return getArticle(segments.join("/"));
 }
 
+/** Handles the `getArticleNeighbors` operation. */
 export function getArticleNeighbors(slug: string): {
   previous: ArticleSummary | null;
   next: ArticleSummary | null;

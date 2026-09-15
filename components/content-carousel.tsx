@@ -21,6 +21,7 @@ interface ContentCarouselProps {
   ariaLabel?: string;
 }
 
+/** Handles the `ContentCarousel` operation. */
 export function ContentCarousel({
   items,
   title,

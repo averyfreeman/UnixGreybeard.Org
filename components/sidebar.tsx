@@ -51,6 +51,7 @@ const links = [
   },
 ];
 
+/** Handles the `Sidebar` operation. */
 export function Sidebar({ articleCount }: SidebarProps) {
   return (
     <aside className="sidebar" aria-label="Profile sidebar">

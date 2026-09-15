@@ -9,11 +9,13 @@ import {
   resolveProjectReadmeUrl,
 } from "@/lib/projects";
 
+/** Shared `metadata` configuration or API value. */
 export const metadata: Metadata = {
   title: "Projects | UnixGreybeard Dot Org",
   description: "Five pinned, non-fork GitHub projects from Avery Freeman.",
 };
 
+/** Handles the `ProjectsPage` operation. */
 export default function ProjectsPage() {
   const projects = getAllProjects();
   const carouselProjects = projects.map((project) => ({

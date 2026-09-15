@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+/** Handles the `Footer` operation. */
 export function Footer() {
   return (
     <footer className="footer site-footer">

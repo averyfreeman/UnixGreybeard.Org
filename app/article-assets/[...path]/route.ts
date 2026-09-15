@@ -24,6 +24,7 @@ type AssetRouteProps = {
   params: Promise<{ path: string[] }>;
 };
 
+/** Handles the `GET` operation. */
 export async function GET(_request: Request, { params }: AssetRouteProps) {
   const segments = (await params).path;
   const candidate = path.resolve(ARTICLE_ROOT, ...segments);

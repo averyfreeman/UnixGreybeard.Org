@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 
+/** Describes the `ProjectDetailsCarouselItem` data contract. */
 export interface ProjectDetailsCarouselItem {
   slug: string;
   title: string;
@@ -40,6 +41,7 @@ function resolveReadmeUrl(url: string, baseUrl: string) {
   }
 }
 
+/** Handles the `ProjectDetailsCarousel` operation. */
 export function ProjectDetailsCarousel({
   items,
   initialSlug,

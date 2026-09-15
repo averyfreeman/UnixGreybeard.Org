@@ -7,6 +7,7 @@ const THEME_BY_MODE: Record<ThemeMode, string> = {
   light: "catppuccin-frappe",
 };
 
+/** Handles the `ThemeToggle` operation. */
 export function ThemeToggle() {
   function toggleMode() {
     const mode: ThemeMode =

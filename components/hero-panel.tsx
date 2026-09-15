@@ -10,6 +10,7 @@ interface HeroPanelProps {
   ctaImageSrc: string;
 }
 
+/** Handles the `HeroPanel` operation. */
 export function HeroPanel({
   subtitle,
   imageSrc,

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getAllArticles, getAllTags } from "@/lib/articles";
 import { ContentCarousel } from "@/components/content-carousel";
 
+/** Shared `metadata` configuration or API value. */
 export const metadata: Metadata = {
   title: "Articles | Avery Freeman",
   description: "Table of contents for Markdown articles by Avery Freeman.",
@@ -13,6 +14,7 @@ type ArticlesPageProps = {
   searchParams: Promise<{ tag?: string | string[] }>;
 };
 
+/** Handles the `ArticlesPage` operation. */
 export default async function ArticlesPage({
   searchParams,
 }: ArticlesPageProps) {

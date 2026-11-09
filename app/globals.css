@@ -963,6 +963,31 @@
     transform: translateY(0.65em);
     animation: word-reveal 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
+
+  .reveal {
+    --reveal-delay: 0ms;
+    --reveal-parallax: 0px;
+    --reveal-distance: 1.2rem;
+    opacity: 1;
+    transform: translate3d(0, var(--reveal-parallax), 0);
+    transition:
+      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.reveal-ready:not(.is-visible) {
+    opacity: 0;
+    transform: translate3d(
+      0,
+      calc(var(--reveal-distance) + var(--reveal-parallax)),
+      0
+    );
+    transition-delay: 0ms;
+  }
+
+  .reveal.is-visible {
+    transition-delay: var(--reveal-delay);
+  }
 }
 
 @keyframes word-reveal {

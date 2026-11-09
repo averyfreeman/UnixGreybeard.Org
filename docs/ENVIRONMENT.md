@@ -54,7 +54,33 @@ Use `$HOME/bin` or another user-managed script directory on `PATH` when these fi
 - `PATH`
   - Add user-managed script directories without duplicating entries
 
+### Historical References feature
+
+The `/historical-references` route requires a server-only image-generation key.
+Next.js loads `.env`, `.env.local`, and shell variables, but the dev server
+must be restarted after changing them. The app prefers Gemini when either
+`GOOGLE_GENERATIVE_AI_API_KEY` or the local alias `GEMINI_API_KEY` is present.
+It uses Nano Banana 2 (`gemini-3.1-flash-image`) by default and retains
+OpenAI as a fallback through `OPENAI_API_KEY`; older local setups using the
+typo `OPENAPI_API_KEY` are accepted as a temporary compatibility fallback.
+
+```sh
+export OPENAI_API_KEY="$(<\"$HOME/.secrets/Macclawd/openai-api-key\")"
+pnpm dev
+```
+
 See `/Users/avery/config/shell/ai-dev-env.zsh` for the concrete example.
+
+Reference thumbnails use the AI SDK Google provider and Nano Banana 2 when a
+Gemini key is available. Gemini image generation uses a `4:3` aspect ratio;
+the server then converts the result to WebP and enforces a maximum of
+`1024x768`. The browser only calls `/api/reference-thumbnail`; it never
+receives the provider key. Do not use a `NEXT_PUBLIC_` prefix for either
+Gemini or OpenAI credentials.
+
+Transcript analysis and web search use the OpenAI Responses API. The default
+text model is `gpt-5.5`; override it with the server-only
+`REFERENCE_TEXT_MODEL` variable if needed.
 
 ## tmux Session Model
 

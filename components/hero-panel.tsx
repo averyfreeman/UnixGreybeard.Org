@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { Reveal } from "@/components/reveal";
+
 interface HeroPanelProps {
   subtitle: string;
   imageSrc: string;
@@ -20,7 +22,7 @@ export function HeroPanel({
 }: HeroPanelProps) {
   return (
     <section className="hero-panel" aria-labelledby="hero-title">
-      <div className="hero-content">
+      <Reveal className="hero-content" parallax={16}>
         <p className="hero-eyebrow">§ 01 · Persistence as a practice</p>
         <h1 id="hero-title" className="hero-title">
           <span>Anyone who</span>
@@ -54,7 +56,7 @@ export function HeroPanel({
             <span className="toc-card-label">{ctaLabel}</span>
           </Link>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

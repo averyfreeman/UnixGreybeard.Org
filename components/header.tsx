@@ -41,6 +41,12 @@ export function Header() {
           >
             Projects
           </Link>
+          <Link
+            href="/historical-references"
+            className={`header-nav-link ${pathname.startsWith("/historical-references") ? "active" : ""}`}
+          >
+            Video Bibliographer
+          </Link>
         </nav>
 
         <div className="header-actions">

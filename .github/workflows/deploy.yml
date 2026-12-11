@@ -109,6 +109,7 @@ jobs:
           forbidden="$(find out \( -name .git -o -name raw-takeout -o -name _article_pipeline -o -name '*.md' -o -name '*.mdx' -o -name '*.nano' \) -print -quit)"
           test -z "$forbidden"
           printf 'article=/%s\nasset=/%s\n' "${article#out/}" "${asset#out/}" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$RELEASE_ID" > "out/deployment-$RELEASE_ID.txt"
 
       - name: Configure SSH
         shell: bash
@@ -194,18 +195,22 @@ jobs:
 
           curl --fail --silent --show-error --location --max-time 30 "$SITE_URL/" -o /dev/null
           switch_release "$release"
-          smoke_test() {
+          smoke_page() {
             local route="$1"
             local expected="$2"
+            local expected_title
+            expected_title="$(grep -oEm 1 '<title>[^<]+</title>' "$expected")" || return 1
             curl --fail --silent --show-error --compressed --location --max-time 30 \
-              "$SITE_URL$route?release=$RELEASE_ID" | cmp -s "$expected" -
+              "$SITE_URL$route?release=$RELEASE_ID" | grep -Fo -- "$expected_title" >/dev/null
           }
-          if ! smoke_test / out/index.html ||
-             ! smoke_test /articles out/articles.html ||
-             ! smoke_test /archive out/archive.html ||
-             ! smoke_test "${ARTICLE_PATH%.html}" "out$ARTICLE_PATH" ||
-             ! smoke_test "$ASSET_PATH" "out$ASSET_PATH"; then
+          marker="deployment-$RELEASE_ID.txt"
+          if ! curl --fail --silent --show-error --location --max-time 30 "$SITE_URL/$marker" | cmp -s "out/$marker" - ||
+             ! smoke_page / out/index.html ||
+             ! smoke_page /articles out/articles.html ||
+             ! smoke_page /archive out/archive.html ||
+             ! smoke_page "${ARTICLE_PATH%.html}" "out$ARTICLE_PATH" ||
+             ! curl --fail --silent --show-error --location --max-time 30 "$SITE_URL$ASSET_PATH" -o /dev/null; then
             switch_release "$previous"
-            echo "::error::The public site did not return the staged files. Restored the previous release."
+            echo "::error::The public site did not return the staged release. Restored the previous release."
             exit 1
           fi

@@ -1,6 +1,8 @@
 name: Deploy OCI site
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       activate:
@@ -18,7 +20,7 @@ concurrency:
 jobs:
   deploy:
     name: Build and deploy site
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.SERVER_DEPLOY_ENABLED == 'true')
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -30,6 +32,7 @@ jobs:
       SERVER_RELEASE_ROOT: ${{ vars.SERVER_RELEASE_ROOT }}
       SERVER_CURRENT_LINK: ${{ vars.SERVER_CURRENT_LINK }}
       SITE_URL: ${{ vars.SITE_URL }}
+      SERVER_VERIFY_URL: ${{ vars.SERVER_VERIFY_URL || 'http://127.0.0.1:5555' }}
       RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout
@@ -170,8 +173,8 @@ jobs:
           ) | ssh -p "$SERVER_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$SERVER_USER@$SERVER_HOST" \
             "cd '$SERVER_RELEASE_ROOT/releases/$RELEASE_ID' && sha256sum -c -"
 
-      - name: Activate release and verify the public site
-        if: inputs.activate
+      - name: Activate release and verify Caddy
+        if: github.event_name == 'push' || inputs.activate
         shell: bash
         env:
           ARTICLE_PATH: ${{ steps.export.outputs.article }}
@@ -193,24 +196,31 @@ jobs:
           REMOTE
           }
 
-          curl --fail --silent --show-error --location --max-time 30 "$SITE_URL/" -o /dev/null
-          switch_release "$release"
-          smoke_page() {
+          fetch_origin() {
+            local route="$1"
+            local url
+            printf -v url '%q' "$SERVER_VERIFY_URL$route"
+            "${ssh_remote[@]}" "curl --fail --silent --show-error --compressed --max-time 30 $url"
+          }
+          smoke_file() {
             local route="$1"
             local expected="$2"
-            local expected_title
-            expected_title="$(grep -oEm 1 '<title>[^<]+</title>' "$expected")" || return 1
-            curl --fail --silent --show-error --compressed --location --max-time 30 \
-              "$SITE_URL$route?release=$RELEASE_ID" | grep -Fo -- "$expected_title" >/dev/null
+            if ! fetch_origin "$route" | cmp -s "$expected" -; then
+              echo "::error::Caddy did not return the expected bytes for $route"
+              return 1
+            fi
           }
+
+          fetch_origin / >/dev/null
+          switch_release "$release"
           marker="deployment-$RELEASE_ID.txt"
-          if ! curl --fail --silent --show-error --location --max-time 30 "$SITE_URL/$marker" | cmp -s "out/$marker" - ||
-             ! smoke_page / out/index.html ||
-             ! smoke_page /articles out/articles.html ||
-             ! smoke_page /archive out/archive.html ||
-             ! smoke_page "${ARTICLE_PATH%.html}" "out$ARTICLE_PATH" ||
-             ! curl --fail --silent --show-error --location --max-time 30 "$SITE_URL$ASSET_PATH" -o /dev/null; then
+          if ! smoke_file "/$marker" "out/$marker" ||
+             ! smoke_file / out/index.html ||
+             ! smoke_file /articles out/articles.html ||
+             ! smoke_file /archive out/archive.html ||
+             ! smoke_file "${ARTICLE_PATH%.html}" "out$ARTICLE_PATH" ||
+             ! smoke_file "$ASSET_PATH" "out$ASSET_PATH"; then
             switch_release "$previous"
-            echo "::error::The public site did not return the staged release. Restored the previous release."
+            echo "::error::Restored the previous release."
             exit 1
           fi

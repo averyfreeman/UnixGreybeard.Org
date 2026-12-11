@@ -1,47 +1,37 @@
-# DISABLED: Migrated from merged-portfolio-blog-site and converted to pnpm 12.
-# Re-enable `push` trigger and remove `if: false` when ready to release UnixGreybeard.Org.
-name: Release (disabled)
+name: Release
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
-  contents: read
+  actions: read
+  contents: write
 
 jobs:
-  release:
-    name: Test and release
-    if: false
+  tag:
+    name: Tag the main push
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      issues: write
-      pull-requests: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Create the daily showcase tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: America/Los_Angeles
+        run: |
+          set -euo pipefail
+          # The run creation time stays fixed when GitHub retries the job.
+          pushed_at="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)"
+          tag="showcase-v$(date -d "$pushed_at" +%Y.%m.%d)"
+          ref_path="repos/$GITHUB_REPOSITORY/git/ref/tags/$tag"
 
-      - name: Setup pnpm 12
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22.x'
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Typecheck & lint
-        run: pnpm run typecheck && pnpm run lint
-
-      - name: Github profile sync
-        run: pnpm run sync-profile
-
-      - name: Build site
-        run: pnpm run build
+          if gh api "$ref_path" --silent 2>/dev/null; then
+            echo "$tag already exists."
+          elif gh api "repos/$GITHUB_REPOSITORY/git/refs" --method POST --silent \
+            -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"; then
+            echo "Created $tag for $GITHUB_SHA."
+          elif gh api "$ref_path" --silent 2>/dev/null; then
+            echo "$tag was created by another run."
+          else
+            exit 1
+          fi

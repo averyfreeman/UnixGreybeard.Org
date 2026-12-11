@@ -5,11 +5,11 @@ export default function Home() {
     <>
       <HeroPanel
         subtitle="Because Everyone Needs A Hobby"
-        imageSrc="/dj_diploma.jpg"
+        imageSrc="/dj_diploma.webp"
         imageAlt="DJ diploma displayed on a desk"
         ctaHref="/articles"
         ctaLabel="Open the articles table of contents"
-        ctaImageSrc="/articles_icon_612x612.jpg"
+        ctaImageSrc="/articles_icon_612x612.webp"
       />
     </>
   );

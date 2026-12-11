@@ -1,44 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { getAllArticles, getAllTags } from "@/lib/articles";
-import { ContentCarousel } from "@/components/content-carousel";
+import { LegacyTagRedirect } from "@/components/legacy-tag-redirect";
+import { getAllArticles, getAllTags, slugifyTag } from "@/lib/articles";
 
 export const metadata: Metadata = {
   title: "Articles | Avery Freeman",
-  description: "Table of contents for Markdown articles by Avery Freeman.",
+  description: "Table of contents for articles by Avery Freeman.",
 };
 
-type ArticlesPageProps = {
-  searchParams: Promise<{ tag?: string | string[] }>;
-};
-
-export default async function ArticlesPage({
-  searchParams,
-}: ArticlesPageProps) {
+export default function ArticlesPage() {
   const articles = getAllArticles();
   const allTags = getAllTags();
-  const query = await searchParams;
-  const selectedTag = Array.isArray(query.tag) ? query.tag[0] : query.tag;
-  const visibleArticles = selectedTag
-    ? articles.filter((article) => article.tags.includes(selectedTag))
-    : articles;
 
   const maxCount =
     allTags.length > 0 ? Math.max(...allTags.map((tag) => tag.count)) : 1;
 
-  const recentArticles = articles.slice(0, 8).map((article) => ({
-    slug: article.slug,
-    title: article.title,
-    description: article.topic ?? undefined,
-    date: article.date,
-    tags: article.tags,
-    type: "article" as const,
-    url: `/articles/${article.slug}`,
-  }));
+  const recentArticles = articles.slice(0, 4);
 
   return (
     <div className="content-panel">
+      <LegacyTagRedirect />
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ul>
           <li>
@@ -53,33 +35,25 @@ export default async function ArticlesPage({
           Articles
         </h1>
         <p className="text-base-content/70 mb-6">
-          Browse {articles.length} Markdown and MDX articles by tag.
+          Browse {articles.length} articles by tag
         </p>
 
-        {recentArticles.length > 0 && (
-          <ContentCarousel
-            items={recentArticles}
-            title="Recent Articles"
-            ariaLabel="Recent articles carousel"
-          />
-        )}
-
         {allTags.length > 0 && (
-          <section aria-labelledby="tag-cloud-title">
+          <section aria-labelledby="tag-cloud-title" className="mb-10">
             <h2 id="tag-cloud-title" className="text-xl">
-              Article tags
+              Tags
             </h2>
             <ul
               className="tag-cloud-list"
               aria-label="Article tags sized by frequency"
             >
-              {allTags.map(({ tag, count }) => {
+              {allTags.map(({ tag, slug, count }) => {
                 const ratio = Math.log1p(count) / Math.log1p(maxCount);
                 const size = 0.85 + ratio * 1.55;
                 return (
-                  <li key={tag} style={{ fontSize: `${size}rem` }}>
+                  <li key={slug} style={{ fontSize: `${size}rem` }}>
                     <Link
-                      href={`/articles?tag=${encodeURIComponent(tag)}`}
+                      href={`/articles/tags/${slug}`}
                       className="tag-cloud-link"
                     >
                       {tag} <span className="tag-cloud-count">({count})</span>
@@ -91,32 +65,63 @@ export default async function ArticlesPage({
           </section>
         )}
 
-        {selectedTag ? (
-          <div className="mb-6 flex flex-wrap items-center gap-3">
-            <p>
-              Showing <strong>{visibleArticles.length}</strong>{" "}
-              {visibleArticles.length === 1 ? "article" : "articles"} tagged{" "}
-              <span className="badge badge-outline">{selectedTag}</span>
-            </p>
-            <Link href="/articles" className="btn btn-sm">
-              Clear filter
-            </Link>
-          </div>
-        ) : null}
-
-        <ol className="article-list">
-          {visibleArticles.map((article) => (
-            <li key={article.slug} className="article-list-item">
-              <Link href={`/articles/${article.slug}`}>{article.title}</Link>
-              <div className="article-meta">
-                <time>{article.date}</time>
-                {article.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
-            </li>
-          ))}
-        </ol>
+        {recentArticles.length > 0 && (
+          <section aria-labelledby="recent-articles-title">
+            <h2 id="recent-articles-title" className="mb-4 text-2xl">
+              Recent Articles
+            </h2>
+            <div className="recent-articles-grid">
+              {recentArticles.map((article) => (
+                <article
+                  key={article.slug}
+                  className="card project-card h-full min-w-0"
+                >
+                  <div className="card-body min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="badge badge-sm">Article</span>
+                      {article.date ? (
+                        <time className="font-mono text-xs text-base-content/60">
+                          {article.date}
+                        </time>
+                      ) : null}
+                    </div>
+                    <h3 className="card-title text-lg leading-snug break-words">
+                      <Link href={`/articles/${article.slug}`}>
+                        {article.title}
+                      </Link>
+                    </h3>
+                    {article.topic ? (
+                      <p className="text-sm text-base-content/70">
+                        {article.topic}
+                      </p>
+                    ) : null}
+                    {article.tags.length > 0 ? (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {article.tags.slice(0, 3).map((tag) => (
+                          <Link
+                            key={tag}
+                            href={`/articles/tags/${slugifyTag(tag)}`}
+                            className="badge badge-sm badge-outline hover:badge-primary"
+                          >
+                            {tag}
+                          </Link>
+                        ))}
+                      </div>
+                    ) : null}
+                    <div className="card-actions mt-auto justify-end pt-3">
+                      <Link
+                        href={`/articles/${article.slug}`}
+                        className="btn btn-sm"
+                      >
+                        Read
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
       </section>
     </div>
   );

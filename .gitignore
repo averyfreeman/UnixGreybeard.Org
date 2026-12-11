@@ -58,3 +58,4 @@ __pycache__/
 .ruff_cache/
 .next/
 .gradle/
+.env.nano

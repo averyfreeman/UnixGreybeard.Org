@@ -36,16 +36,22 @@ export function Header() {
             Articles
           </Link>
           <Link
-            href="/projects"
-            className={`header-nav-link ${pathname.startsWith("/projects") ? "active" : ""}`}
+            href="/showcase"
+            className={`header-nav-link ${pathname.startsWith("/showcase") ? "active" : ""}`}
           >
-            Projects
+            Showcase
           </Link>
           <Link
-            href="/historical-references"
-            className={`header-nav-link ${pathname.startsWith("/historical-references") ? "active" : ""}`}
+            href="/repos"
+            className={`header-nav-link ${pathname.startsWith("/repos") ? "active" : ""}`}
           >
-            Video Bibliographer
+            Repos
+          </Link>
+          <Link
+            href="/archive"
+            className={`header-nav-link ${pathname.startsWith("/archive") ? "active" : ""}`}
+          >
+            Archive
           </Link>
         </nav>
 

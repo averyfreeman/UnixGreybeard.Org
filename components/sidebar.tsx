@@ -2,6 +2,7 @@ import Image from "next/image";
 
 interface SidebarProps {
   articleCount: number;
+  repoCount: number;
 }
 
 const links = [
@@ -51,18 +52,18 @@ const links = [
   },
 ];
 
-export function Sidebar({ articleCount }: SidebarProps) {
+export function Sidebar({ articleCount, repoCount }: SidebarProps) {
   return (
     <aside className="sidebar" aria-label="Profile sidebar">
       <div className="avatar sidebar-avatar-wrap">
         <div>
           <Image
-            src="/averyfreeman-avatar.png"
+            src="/averyfreeman-avatar.webp"
             alt="Avery Freeman"
-            width={460}
-            height={460}
+            width={345}
+            height={345}
             loading="eager"
-            sizes="(max-width: 640px) 9rem, (max-width: 1024px) 11rem, 18rem"
+            sizes="(max-width: 640px) 6.75rem, (max-width: 1200px) 8.25rem, 13rem"
             className="sidebar-avatar"
           />
         </div>
@@ -108,7 +109,7 @@ export function Sidebar({ articleCount }: SidebarProps) {
         </div>
         <div className="sidebar-stat">
           <span className="sidebar-stat-label">Repositories</span>
-          <span className="sidebar-stat-value">36</span>
+          <span className="sidebar-stat-value">{repoCount}</span>
         </div>
       </div>
     </aside>

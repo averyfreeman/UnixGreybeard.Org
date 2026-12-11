@@ -1,0 +1,211 @@
+name: Deploy OCI site
+
+on:
+  workflow_dispatch:
+    inputs:
+      activate:
+        description: Switch the public site to this release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    env:
+      SERVER_HOST: ${{ vars.SERVER_HOST }}
+      SERVER_PORT: ${{ vars.SERVER_PORT }}
+      SERVER_USER: ${{ vars.SERVER_USER }}
+      SERVER_RELEASE_ROOT: ${{ vars.SERVER_RELEASE_ROOT }}
+      SERVER_CURRENT_LINK: ${{ vars.SERVER_CURRENT_LINK }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+        with:
+          persist-credentials: false
+          submodules: false
+
+      - name: Read private article revision
+        id: articles
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision="$(git ls-tree HEAD -- content/articles | awk '$1 == "160000" { print $3 }')"
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout private articles
+        uses: actions/checkout@v4
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+        with:
+          repository: averyfreeman/UnixGreybeard.Org-Articles
+          ref: ${{ steps.articles.outputs.revision }}
+          token: ${{ secrets.ARTICLES_READ_TOKEN }}
+          path: content/articles
+          persist-credentials: false
+          submodules: false
+          lfs: false
+
+      - name: Remove private source workspaces before building
+        shell: bash
+        run: |
+          set -euo pipefail
+          find content/articles -type d -name .git -prune -o \
+            -type d \( -name raw-takeout -o -name _article_pipeline \) -prune -exec rm -rf -- {} +
+
+      - name: Setup pnpm 12
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck & lint
+        run: pnpm run typecheck && pnpm run lint
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: GitHub profile sync
+        run: pnpm run sync-profile
+
+      - name: Build site
+        run: pnpm run build
+
+      - name: Verify static export
+        id: export
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s out/index.html
+          test -s out/articles.html
+          test -s out/archive.html
+          article="$(find out/articles -type f -name '*.html' ! -path 'out/articles/tags/*' -print -quit)"
+          asset="$(find out/_next/static -type f -name '*.css' -print -quit)"
+          test -n "$article"
+          test -n "$asset"
+          forbidden="$(find out \( -name .git -o -name raw-takeout -o -name _article_pipeline -o -name '*.md' -o -name '*.mdx' -o -name '*.nano' \) -print -quit)"
+          test -z "$forbidden"
+          printf 'article=/%s\nasset=/%s\n' "${article#out/}" "${asset#out/}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure SSH
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$SSH_PRIVATE_KEY"
+          test -n "$SSH_KNOWN_HOSTS"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+
+      - name: Verify deployment configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SERVER_HOST"
+          test -n "$SERVER_PORT"
+          test -n "$SERVER_USER"
+          test -n "$SERVER_RELEASE_ROOT"
+          test -n "$SERVER_CURRENT_LINK"
+          test -n "$SITE_URL"
+
+      - name: Prepare remote release directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh -p "$SERVER_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$SERVER_USER@$SERVER_HOST" \
+            bash -s -- "$SERVER_RELEASE_ROOT" "$RELEASE_ID" <<'REMOTE'
+          set -euo pipefail
+          root="$1"
+          sha="$2"
+          test "$(id -u)" -ne 0
+          install -d -m 0755 "$root/releases" "$root/releases/$sha"
+          REMOTE
+
+      - name: Upload built site
+        shell: bash
+        run: |
+          set -euo pipefail
+          rsync --archive --compress --delete \
+            --rsh="ssh -p $SERVER_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+            out/ "$SERVER_USER@$SERVER_HOST:$SERVER_RELEASE_ROOT/releases/$RELEASE_ID/"
+
+      - name: Verify staged release
+        shell: bash
+        env:
+          ARTICLE_PATH: ${{ steps.export.outputs.article }}
+          ASSET_PATH: ${{ steps.export.outputs.asset }}
+        run: |
+          set -euo pipefail
+          (
+            cd out
+            sha256sum index.html articles.html archive.html "${ARTICLE_PATH#/}" "${ASSET_PATH#/}"
+          ) | ssh -p "$SERVER_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$SERVER_USER@$SERVER_HOST" \
+            "cd '$SERVER_RELEASE_ROOT/releases/$RELEASE_ID' && sha256sum -c -"
+
+      - name: Activate release and verify the public site
+        if: inputs.activate
+        shell: bash
+        env:
+          ARTICLE_PATH: ${{ steps.export.outputs.article }}
+          ASSET_PATH: ${{ steps.export.outputs.asset }}
+        run: |
+          set -euo pipefail
+          ssh_remote=(ssh -p "$SERVER_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$SERVER_USER@$SERVER_HOST")
+          previous="$("${ssh_remote[@]}" readlink -- "$SERVER_CURRENT_LINK")"
+          release="$SERVER_RELEASE_ROOT/releases/$RELEASE_ID"
+          switch_release() {
+            "${ssh_remote[@]}" bash -s -- "$SERVER_CURRENT_LINK" "$1" "$RELEASE_ID" <<'REMOTE'
+          set -euo pipefail
+          current="$1"
+          target="$2"
+          temporary="${current%/*}/.current-$3"
+          test -s "${current%/*}/$target/index.html" || test -s "$target/index.html"
+          ln -sfn -- "$target" "$temporary"
+          mv -Tf -- "$temporary" "$current"
+          REMOTE
+          }
+
+          curl --fail --silent --show-error --location --max-time 30 "$SITE_URL/" -o /dev/null
+          switch_release "$release"
+          smoke_test() {
+            local route="$1"
+            local expected="$2"
+            curl --fail --silent --show-error --compressed --location --max-time 30 \
+              "$SITE_URL$route?release=$RELEASE_ID" | cmp -s "$expected" -
+          }
+          if ! smoke_test / out/index.html ||
+             ! smoke_test /articles out/articles.html ||
+             ! smoke_test /archive out/archive.html ||
+             ! smoke_test "${ARTICLE_PATH%.html}" "out$ARTICLE_PATH" ||
+             ! smoke_test "$ASSET_PATH" "out$ASSET_PATH"; then
+            switch_release "$previous"
+            echo "::error::The public site did not return the staged files. Restored the previous release."
+            exit 1
+          fi

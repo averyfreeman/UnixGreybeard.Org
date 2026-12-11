@@ -9,6 +9,7 @@ import {
   getArticleNeighbors,
   getArticleSlugs,
   resolveArticleResourceUrl,
+  slugifyTag,
 } from "@/lib/articles";
 
 type ArticlePageProps = {
@@ -42,6 +43,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const article = getArticleBySegments(slug);
   if (!article) notFound();
   const neighbors = getArticleNeighbors(article.slug);
+  const primarySection = article.tags[0] ?? article.topic;
+  const primarySectionSlug = primarySection ? slugifyTag(primarySection) : null;
+  const articleBreadcrumbLabel =
+    article.segments.at(-1)?.replace(/__split_\d+.*$/, "") ?? article.title;
 
   return (
     <div className="content-panel">
@@ -53,7 +58,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <li>
             <Link href="/articles">Articles</Link>
           </li>
-          {article.topic ? <li>{article.topic}</li> : null}
+          {primarySection && primarySectionSlug ? (
+            <li>
+              <Link href={`/articles/tags/${primarySectionSlug}`}>
+                {primarySection}
+              </Link>
+            </li>
+          ) : null}
+          <li aria-current="page">{articleBreadcrumbLabel}</li>
         </ul>
       </nav>
 
@@ -67,9 +79,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               </time>
             ) : null}
             {article.tags.map((tag) => (
-              <span key={tag} className="badge badge-sm badge-outline">
+              <Link
+                key={tag}
+                href={`/articles/tags/${slugifyTag(tag)}`}
+                className="badge badge-sm badge-outline hover:badge-primary"
+              >
                 {tag}
-              </span>
+              </Link>
             ))}
           </div>
         </header>

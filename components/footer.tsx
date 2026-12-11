@@ -8,13 +8,17 @@ export function Footer() {
           <Link href="/" className="footer-brand">
             unixgreybeard.org
           </Link>
-          <p className="footer-note">Ideas, systems, and useful detours.</p>
+          <p className="footer-note">
+            Systemic processes produced by thoughtful squirrels.
+          </p>
         </div>
 
         <div className="footer-meta">
           <nav className="footer-links" aria-label="Footer navigation">
             <Link href="/articles">Articles</Link>
-            <Link href="/projects">Projects</Link>
+            <Link href="/showcase">Showcase</Link>
+            <Link href="/repos">Repos</Link>
+            <Link href="/archive">Archive</Link>
             <Link
               href="https://github.com/averyfreeman"
               target="_blank"

@@ -1,6 +1,9 @@
-import fs from "node:fs";
 import path from "node:path";
-import matter from "gray-matter";
+
+import {
+  createContentCatalog,
+  createFilesystemAdapter,
+} from "./content-catalog.ts";
 
 const projectsDirectory = path.join(process.cwd(), "projects");
 
@@ -25,37 +28,6 @@ export type ProjectSummary = Omit<Project, "content"> & {
   readmePreview: string;
 };
 
-function isMarkdown(fileName: string) {
-  return fileName.endsWith(".md") || fileName.endsWith(".mdx");
-}
-
-function stripExtension(fileName: string) {
-  return fileName.replace(/\.mdx?$/, "");
-}
-
-function collectSlugs(directory: string, prefix = ""): string[] {
-  let entries: fs.Dirent[];
-
-  try {
-    entries = fs.readdirSync(directory, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-
-  return entries.flatMap((entry) => {
-    if (entry.name.startsWith(".")) return [];
-
-    const relativePath = prefix ? prefix + "/" + entry.name : entry.name;
-    if (entry.isDirectory()) {
-      return collectSlugs(path.join(directory, entry.name), relativePath);
-    }
-
-    return entry.isFile() && isMarkdown(entry.name)
-      ? [stripExtension(relativePath)]
-      : [];
-  });
-}
-
 function numberValue(value: unknown, fallback = 0) {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
@@ -78,59 +50,9 @@ function readmePreview(content: string) {
   return content.split(/\r?\n/).slice(0, 50).join("\n").trim();
 }
 
-function isSafeSlug(slug: string) {
-  return (
-    Boolean(slug) &&
-    slug
-      .split("/")
-      .every((segment) => segment && segment !== "." && segment !== "..")
-  );
-}
-
-function resolveProjectPath(slug: string) {
-  if (!isSafeSlug(slug)) return null;
-
-  for (const extension of [".md", ".mdx"]) {
-    const candidate = path.join(projectsDirectory, slug + extension);
-    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-      return candidate;
-    }
-  }
-
-  return null;
-}
-
-function toSummary(project: Project): ProjectSummary {
-  return {
-    slug: project.slug,
-    title: project.title,
-    description: project.description,
-    language: project.language,
-    stars: project.stars,
-    forks: project.forks,
-    updatedAt: project.updatedAt,
-    url: project.url,
-    topics: project.topics,
-    isFork: project.isFork,
-    size: project.size,
-    order: project.order,
-    readmeBaseUrl: project.readmeBaseUrl,
-    readmePreview: readmePreview(project.content),
-  };
-}
-
-export function getProjectSlugs(): string[] {
-  return collectSlugs(projectsDirectory).sort();
-}
-
-export function getProject(slug: string): Project | null {
-  const filePath = resolveProjectPath(slug);
-  if (!filePath) return null;
-
-  try {
-    const raw = fs.readFileSync(filePath, "utf8");
-    const { data, content } = matter(raw);
-
+const projectsCatalog = createContentCatalog<Project, ProjectSummary>({
+  adapter: createFilesystemAdapter(projectsDirectory),
+  parse(slug, { data, content }) {
     return {
       slug,
       title: stringValue(data.title, slug),
@@ -147,9 +69,37 @@ export function getProject(slug: string): Project | null {
       readmeBaseUrl: stringValue(data.readmeBaseUrl),
       content: content.trim(),
     };
-  } catch {
-    return null;
-  }
+  },
+  toSummary(project) {
+    return {
+      slug: project.slug,
+      title: project.title,
+      description: project.description,
+      language: project.language,
+      stars: project.stars,
+      forks: project.forks,
+      updatedAt: project.updatedAt,
+      url: project.url,
+      topics: project.topics,
+      isFork: project.isFork,
+      size: project.size,
+      order: project.order,
+      readmeBaseUrl: project.readmeBaseUrl,
+      readmePreview: readmePreview(project.content),
+    };
+  },
+  compare(a, b) {
+    const byOrder = a.order - b.order;
+    return byOrder !== 0 ? byOrder : b.updatedAt.localeCompare(a.updatedAt);
+  },
+});
+
+export function getProjectSlugs(): string[] {
+  return projectsCatalog.listSlugs();
+}
+
+export function getProject(slug: string): Project | null {
+  return projectsCatalog.get(slug);
 }
 
 export function resolveProjectReadmeUrl(url: string, baseUrl: string) {
@@ -163,31 +113,16 @@ export function resolveProjectReadmeUrl(url: string, baseUrl: string) {
 }
 
 export function getAllProjects(): ProjectSummary[] {
-  return getProjectSlugs()
-    .map(getProject)
-    .filter((project): project is Project => project !== null)
-    .map(toSummary)
-    .sort((a, b) => {
-      const byOrder = a.order - b.order;
-      return byOrder !== 0 ? byOrder : b.updatedAt.localeCompare(a.updatedAt);
-    });
+  return projectsCatalog.listSummaries();
 }
 
 export function getProjectBySegments(segments: string[]): Project | null {
-  return getProject(segments.join("/"));
+  return projectsCatalog.getBySegments(segments);
 }
 
 export function getProjectNeighbors(slug: string): {
   previous: ProjectSummary | null;
   next: ProjectSummary | null;
 } {
-  const projects = getAllProjects();
-  const index = projects.findIndex((project) => project.slug === slug);
-
-  if (index === -1) return { previous: null, next: null };
-
-  return {
-    previous: projects[index - 1] ?? null,
-    next: projects[index + 1] ?? null,
-  };
+  return projectsCatalog.getNeighbors(slug, "ascending");
 }

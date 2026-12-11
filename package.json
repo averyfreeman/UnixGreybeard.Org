@@ -4,12 +4,19 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/sync-article-assets.mjs",
     "build": "next build",
     "start": "next start",
+    "test": "node --test --experimental-strip-types tests/unit/*.test.ts",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write . --ignore-unknown",
     "format:check": "prettier --check . --ignore-unknown",
+    "compress-to-webp": "bash scripts/png-convert-with-cwebp.sh",
+    "check-for-webp": "node scripts/check-image-assets.mjs",
+    "sync-profile": "node scripts/sync-profile.mjs",
+    "sync-repos": "node scripts/sync-repos.mjs",
+    "sync-repos-force": "node scripts/sync-repos.mjs --force",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -50,6 +57,7 @@
     "eslint-config-next": "16.2.10",
     "prettier": "^3.9.6",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "yaml": "^2.9.1"
   }
 }

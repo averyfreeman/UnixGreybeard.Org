@@ -10,11 +10,37 @@ import { Header } from "@/components/header";
 import { Sidebar } from "@/components/sidebar";
 import { Footer } from "@/components/footer";
 import { getArticleCount } from "@/lib/articles";
+import { getRepositoryCount } from "@/lib/repositories";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "UnixGreybeard Dot Org",
   description: "Markdown articles and projects from Avery Freeman.",
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+    other: [
+      {
+        rel: "icon",
+        url: "/android-chrome-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        rel: "icon",
+        url: "/android-chrome-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
@@ -23,6 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const articleCount = getArticleCount();
+  const repoCount = getRepositoryCount();
 
   return (
     <html
@@ -43,7 +70,7 @@ export default function RootLayout({
         <Header />
         <div className="site-shell">
           <main className="main-content">{children}</main>
-          <Sidebar articleCount={articleCount} />
+          <Sidebar articleCount={articleCount} repoCount={repoCount} />
         </div>
         <Footer />
       </body>

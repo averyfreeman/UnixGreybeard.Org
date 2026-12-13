@@ -9,7 +9,7 @@ export function Footer() {
             unixgreybeard.org
           </Link>
           <p className="footer-note">
-            Systemic processes produced by thoughtful squirrels.
+            Systemic process thought-squirrels.
           </p>
         </div>
 
@@ -34,7 +34,7 @@ export function Footer() {
               LinkedIn
             </Link>
             <Link
-              href="https://x.com/averyfreeman"
+              href="https://x.com/unixgreybeard"
               target="_blank"
               rel="noopener noreferrer"
             >

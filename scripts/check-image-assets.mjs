@@ -1,3 +1,7 @@
+// Checks public image files and local image references for the site's WebP rules.
+// It reports missing files, invalid WebP metadata, and PNG or JPEG files outside the icon allowlist.
+// Run pnpm check-for-webp to check assets without editing them.
+
 import { readdir, readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { extname, join, relative, resolve } from 'node:path'

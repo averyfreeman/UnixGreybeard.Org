@@ -1,3 +1,7 @@
+// Uses Playwright Chromium to save WebP previews of public GitHub repositories.
+// Run pnpm exec playwright install chromium once, then run pnpm sync-repos.
+// Call captureRepositoryPreviews() from another script to refresh previews only.
+
 import { existsSync } from 'node:fs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'

@@ -4,9 +4,11 @@
 _deprecated
 .opencode
 opencode.*
+codebase.nano
 # dependencies
-/node_modules
-/.pnp
+node_modules
+.pnp
+.pnpm
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -25,10 +27,19 @@ opencode.*
 
 # production
 /build
+/dist
 
 # misc
 .DS_Store
+
+# encryption
 *.pem
+*.der
+*.cer
+*.key
+
+# secret submodule
+/content/articles/*
 
 # debug
 npm-debug.log*

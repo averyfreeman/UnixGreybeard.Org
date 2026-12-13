@@ -13,25 +13,44 @@ jobs:
     name: Tag the main push
     runs-on: ubuntu-latest
     steps:
-      - name: Create the daily showcase tag
+      - name: Create the numbered showcase tag
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           TZ: America/Los_Angeles
         run: |
           set -euo pipefail
-          # The run creation time stays fixed when GitHub retries the job.
+          # The run creation time and number stay fixed on retries.
           pushed_at="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)"
-          tag="showcase-v$(date -d "$pushed_at" +%Y.%m.%d)"
+          local_day="$(date -d "$pushed_at" +%F)"
+          midnight_epoch="$(date -d "$local_day 00:00:00" +%s)"
+          day_start="$(date -u -d "@$midnight_epoch" +%FT%TZ)"
+
+          # Rank this push among the release workflow runs for the same Pacific day.
+          push_number="$(
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs" \
+              --method GET --paginate -F per_page=100 -f branch=main -f event=push \
+              -f "created=$day_start..$pushed_at" --jq '.workflow_runs[].run_number' |
+              jq -es --argjson current "$GITHUB_RUN_NUMBER" '
+                unique |
+                if index($current) == null then error("Current push is missing from the run list")
+                else map(select(. <= $current)) | length
+                end'
+          )"
+          tag="$(printf 'showcase-v%s_%02d' "${local_day//-/.}" "$push_number")"
           ref_path="repos/$GITHUB_REPOSITORY/git/ref/tags/$tag"
 
-          if gh api "$ref_path" --silent 2>/dev/null; then
-            echo "$tag already exists."
+          tag_matches_push() {
+            local tagged_sha
+            tagged_sha="$(gh api "$ref_path" --jq .object.sha 2>/dev/null)" &&
+              [[ "$tagged_sha" == "$GITHUB_SHA" ]]
+          }
+
+          if tag_matches_push; then
+            echo "$tag already points to $GITHUB_SHA."
           elif gh api "repos/$GITHUB_REPOSITORY/git/refs" --method POST --silent \
             -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"; then
             echo "Created $tag for $GITHUB_SHA."
-          elif gh api "$ref_path" --silent 2>/dev/null; then
-            echo "$tag was created by another run."
-          else
+          elif ! tag_matches_push; then
             exit 1
           fi

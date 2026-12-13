@@ -1,3 +1,7 @@
+// Fills missing public GitHub profile fields in data/user-attributes.yaml.
+// Set github.username in that file, then run pnpm sync-profile.
+// Existing fields keep their values. The deploy workflow also runs this command.
+
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

@@ -1,3 +1,7 @@
+// Copies supported article attachments into public/article-assets for the static site.
+// Run pnpm build to copy them as part of the build, or pnpm prebuild to copy them on their own.
+// Run either command from the project root.
+
 import { cp, mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 

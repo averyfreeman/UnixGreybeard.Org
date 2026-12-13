@@ -1,3 +1,7 @@
+// Fetches public GitHub repository metadata and writes data/repositories.js for the Repos page.
+// Run pnpm sync-repos to update the catalog and previews together.
+// Call writeRepositoryProjection() from another script to update the catalog on its own.
+
 import { readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'

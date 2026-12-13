@@ -1,24 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Reveal } from "@/components/reveal";
 
 interface HeroPanelProps {
   subtitle: string;
-  imageSrc: string;
-  imageAlt: string;
   ctaHref: string;
   ctaLabel: string;
   ctaImageSrc: string;
+  children: ReactNode;
 }
 
 export function HeroPanel({
   subtitle,
-  imageSrc,
-  imageAlt,
   ctaHref,
   ctaLabel,
   ctaImageSrc,
+  children,
 }: HeroPanelProps) {
   return (
     <section className="hero-panel" aria-labelledby="hero-title">
@@ -29,34 +28,25 @@ export function HeroPanel({
           <span className="hero-title-accent">Demonstrates Persistence</span>
           <span>is Capable of Magic.</span>
         </h1>
-
-        <figure className="hero-image-frame">
-          <Image
-            src={imageSrc}
-            alt={imageAlt}
-            width={1200}
-            height={900}
-            preload
-            sizes="(max-width: 1024px) 100vw, 760px"
-          />
-        </figure>
-
-        <p className="hero-subtitle">{subtitle}</p>
-
-        <div className="toc-card-wrap">
-          <Link href={ctaHref} className="toc-card" aria-label={ctaLabel}>
-            <Image
-              src={ctaImageSrc}
-              alt=""
-              width={64}
-              height={64}
-              loading="lazy"
-              sizes="(max-width: 768px) 80vw, 64px"
-            />
-            <span className="toc-card-label">{ctaLabel}</span>
-          </Link>
-        </div>
       </Reveal>
+
+      {children}
+
+      <p className="hero-subtitle">{subtitle}</p>
+
+      <div className="toc-card-wrap">
+        <Link href={ctaHref} className="toc-card" aria-label={ctaLabel}>
+          <Image
+            src={ctaImageSrc}
+            alt=""
+            width={64}
+            height={64}
+            loading="lazy"
+            sizes="(max-width: 768px) 80vw, 64px"
+          />
+          <span className="toc-card-label">{ctaLabel}</span>
+        </Link>
+      </div>
     </section>
   );
 }

@@ -325,24 +325,6 @@
     -webkit-background-clip: text;
   }
 
-  .hero-image-frame {
-    width: 100%;
-    margin-top: clamp(2rem, 4vw, 3.5rem);
-    overflow: hidden;
-    border: 1px solid
-      color-mix(in oklab, var(--color-base-content) 14%, transparent);
-    background: var(--color-base-200);
-  }
-
-  .hero-image-frame img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    filter: saturate(0.82) contrast(1.03);
-  }
-
   .hero-subtitle {
     max-width: 38ch;
     margin-top: 1.35rem;

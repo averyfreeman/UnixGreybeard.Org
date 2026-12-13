@@ -1,18 +1,46 @@
 import { expect, test } from "@playwright/test";
 
-test("home page matches the requested hero and mirrored profile structure", async ({
+test("home page shows the title, showcase, and articles link in order", async ({
   page,
 }) => {
   await page.goto("/");
 
-  await expect(
-    page.getByRole("heading", {
-      name: "Anyone who Demonstrates Persistence is Capable of Magic.",
-    }),
-  ).toBeVisible();
+  const title = page.getByRole("heading", {
+    name: "Anyone who Demonstrates Persistence is Capable of Magic.",
+  });
+  const showcase = page.getByRole("region", {
+    name: "Project Showcase",
+    exact: true,
+  });
+  const articlesLink = page.getByRole("link", {
+    name: "Open the articles table of contents",
+  });
+
+  await expect(title).toBeInViewport();
+  await expect(showcase).toBeVisible();
+  await expect(articlesLink.locator("img")).toHaveAttribute(
+    "src",
+    /coffee-cup-icon/,
+  );
+  const titleBottom = await title.evaluate(
+    (element) => element.getBoundingClientRect().bottom,
+  );
+  const showcaseBounds = await showcase.evaluate((element) => {
+    const { top, bottom } = element.getBoundingClientRect();
+    return { top, bottom };
+  });
+  const linkTop = await articlesLink.evaluate(
+    (element) => element.getBoundingClientRect().top,
+  );
+  expect(showcaseBounds.top).toBeGreaterThan(titleBottom);
+  expect(linkTop).toBeGreaterThan(showcaseBounds.bottom);
+
   await expect(
     page.getByRole("img", { name: "DJ diploma displayed on a desk" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
+  await expect(
+    showcase.getByRole("img", { name: "UnixGreybeard.Org preview" }),
+  ).toHaveAttribute("src", "/dj_diploma.webp");
   await expect(
     page.getByRole("complementary", { name: "Profile sidebar" }),
   ).toContainText("アブリーフリーマン");
@@ -20,11 +48,14 @@ test("home page matches the requested hero and mirrored profile structure", asyn
     page.getByRole("complementary", { name: "Profile sidebar" }),
   ).toContainText("averyfreeman · he/him");
 
-  await page
-    .getByRole("link", { name: "Open the articles table of contents" })
-    .click();
+  await showcase.getByRole("button", { name: "Next project" }).first().click();
+  await expect(showcase.getByText(/^Slide 2 of /)).toBeVisible();
+
+  await articlesLink.click();
   await expect(page).toHaveURL(/\/articles$/);
-  await expect(page.getByRole("heading", { name: "Articles" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Articles", exact: true }),
+  ).toBeVisible();
 });
 
 test("theme control switches between Catppuccin Mocha and Frappe", async ({

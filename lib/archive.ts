@@ -16,6 +16,7 @@ export type ArchivePostSummary = {
   description: string;
   tags: string[];
   thumbnail: string | null;
+  thumbnailAlt: string;
 };
 
 export type ArchivePost = ArchivePostSummary & {
@@ -36,24 +37,32 @@ const archiveCatalog = createContentCatalog<ArchivePost, ArchivePostSummary>({
       ? data.tags.filter((t): t is string => typeof t === "string")
       : [];
     const rawThumb =
-      typeof data.thumbnail === "string"
-        ? data.thumbnail
-        : typeof data.image === "string"
-          ? data.image
+      typeof data.thumbnail === "string" && data.thumbnail.trim()
+        ? data.thumbnail.trim()
+        : typeof data.image === "string" && data.image.trim()
+          ? data.image.trim()
           : null;
+    const title =
+      typeof data.title === "string" && data.title.trim()
+        ? data.title.trim()
+        : fallbackTitle;
+    const rawThumbAlt =
+      typeof data.thumbnailAlt === "string" && data.thumbnailAlt.trim()
+        ? data.thumbnailAlt.trim()
+        : typeof data.thumbnailalt === "string" && data.thumbnailalt.trim()
+          ? data.thumbnailalt.trim()
+          : title;
 
     return {
       slug,
       segments,
-      title:
-        typeof data.title === "string" && data.title.trim()
-          ? data.title.trim()
-          : fallbackTitle,
+      title,
       date: isoDate,
       description:
         typeof data.description === "string" ? data.description.trim() : "",
       tags,
       thumbnail: rawThumb,
+      thumbnailAlt: rawThumbAlt,
       content: content.trim(),
     };
   },
@@ -66,6 +75,7 @@ const archiveCatalog = createContentCatalog<ArchivePost, ArchivePostSummary>({
       description: post.description,
       tags: post.tags,
       thumbnail: post.thumbnail,
+      thumbnailAlt: post.thumbnailAlt,
     };
   },
   compare(a, b) {

@@ -37,7 +37,7 @@ The usual booting with a live USB, mounting the affected drive to `/mnt` and the
 
 So booting from the grub prompt was necessary in order to be in an environment where `/dev` would be recognized and `grub.cfg` could be rebuilt - since `grub.cfg` isn't anything that can be edited manually, unfortunately (it looks like it could be the way it's named, but if you know anything about how grub works, you know it's definitely not. Not even a little bit...)
 
-I had written a while back about how to use the grub prompt in general here: [The GRUB prompt: Demystified](/posts/2021/04/the-grub-prompt-demystified)
+I had written a while back about how to use the grub prompt in general here: [The GRUB prompt: Demystified](/archive/2021/04/the-grub-prompt-demystified)
 
 The example I gave in the last article was done on Ubuntu. It looks like pretty much any other grub rescue operation using EXT4, XFS, etc. but it's actually a homebrew ZFS initrd- I used to make my own ZFS built-in kernels regularly, and threw together a script for automating the process if you're interested: [https://github.com/averyfreeman/zfs-kernel-builder](https://github.com/averyfreeman/zfs-kernel-builder)
 

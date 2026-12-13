@@ -10,6 +10,16 @@ type ArchivePostPageProps = {
   params: Promise<{ slug: string[] }>;
 };
 
+function resolveArchiveUrl(url: string): string {
+  if (url.startsWith("/posts/")) {
+    return `/archive/${url.slice("/posts/".length)}`;
+  }
+  if (url === "/case-studies/geospatial-map-of-lobby-funders") {
+    return "/showcase";
+  }
+  return url;
+}
+
 export function generateStaticParams() {
   return getArchiveSlugs().map((slug) => ({ slug: slug.split("/") }));
 }
@@ -22,7 +32,8 @@ export async function generateMetadata({
   if (!post) return { title: "Archive post not found | Avery Freeman" };
   return {
     title: `${post.title} | Archive | Avery Freeman`,
-    description: post.description || `Archived post from ${post.date || "develmonk.com"}.`,
+    description:
+      post.description || `Archived post from ${post.date || "develmonk.com"}.`,
   };
 }
 
@@ -64,8 +75,41 @@ export default async function ArchivePostPage({
           </div>
         </header>
 
+        {post.thumbnail ? (
+          <figure className="mb-8 overflow-hidden rounded-box border border-base-content/10 bg-base-300/40">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={post.thumbnail}
+              alt={post.thumbnailAlt}
+              className="max-h-[28rem] w-full object-cover"
+            />
+          </figure>
+        ) : null}
+
         <div className="prose">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            urlTransform={resolveArchiveUrl}
+            components={{
+              a: ({ href, ...props }) => {
+                const external =
+                  typeof href === "string" && /^https?:\/\//.test(href);
+                return (
+                  <a
+                    href={href}
+                    {...(external
+                      ? { target: "_blank", rel: "noreferrer noopener" }
+                      : {})}
+                    {...props}
+                  />
+                );
+              },
+              img: ({ alt, ...props }) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img alt={alt ?? ""} loading="lazy" {...props} />
+              ),
+            }}
+          >
             {post.content}
           </ReactMarkdown>
         </div>

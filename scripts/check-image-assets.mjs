@@ -33,7 +33,7 @@ const identityPngs = new Set([
   'favicon-32x32.png'
 ])
 const legacyPattern = /\.(?:png|jpe?g)$/i
-const imagePattern = /\.(?:png|jpe?g|webp)$/i
+const imagePattern = /\.(?:png|jpe?g|webp|gif)$/i
 
 async function collectFiles(path, files = []) {
   const entries = await readdir(path, { withFileTypes: true })
@@ -65,7 +65,7 @@ function resolveLocalAsset(reference) {
 
 function extractLocalReferences(source) {
   const references = new Set()
-  const rootReferencePattern = /(?:["'`()=\s]|^)(\/[^"'`()\s<>]+?\.(?:png|jpe?g|webp))(?=[?#"'`()\s<>]|$)/gi
+  const rootReferencePattern = /(?:["'`()=\s]|^)(\/[^"'`()\s<>]+?\.(?:png|jpe?g|webp|gif))(?=[?#"'`()\s<>]|$)/gi
   for (const match of source.matchAll(rootReferencePattern)) references.add(match[1])
   return [...references]
 }
@@ -80,6 +80,7 @@ for (const root of assetRoots) {
 const errors = []
 const legacyFiles = assetFiles.filter((file) => legacyPattern.test(file))
 const webpFiles = assetFiles.filter((file) => file.endsWith('.webp'))
+const gifFiles = assetFiles.filter((file) => file.toLowerCase().endsWith('.gif'))
 
 for (const file of legacyFiles) {
   if (isIdentityPng(file)) continue
@@ -123,7 +124,7 @@ for (const file of new Set(scanFiles)) {
   }
 }
 
-console.log(`Image assets: ${webpFiles.length} WebP files, ${legacyFiles.filter(isIdentityPng).length} preserved identity PNGs, ${legacyFiles.filter((file) => !isIdentityPng(file)).length} legacy content rasters.`)
+console.log(`Image assets: ${webpFiles.length} WebP files, ${gifFiles.length} GIF animations, ${legacyFiles.filter(isIdentityPng).length} preserved identity PNGs, ${legacyFiles.filter((file) => !isIdentityPng(file)).length} legacy content rasters.`)
 
 if (errors.length > 0) {
   console.error(errors.map((error) => `- ${error}`).join('\n'))

@@ -21,7 +21,7 @@ categories:
 ---
 <!-- Imported from WordPress post 847. -->
 
-> **A modern companion:** This project now has a portfolio case study covering the data, geospatial, animation, and reproducibility decisions behind the original work. [Read the Geospatial Map of Lobby Funders case study](/case-studies/geospatial-map-of-lobby-funders).
+> **A modern companion:** This project now has a portfolio case study covering the data, geospatial, animation, and reproducibility decisions behind the original work. [Read the Geospatial Map of Lobby Funders case study](/showcase).
 
 ![Cartographic chart showing 8-year total of money used to lobby Washington state residents coming from outside the state](/wp-content/uploads/2024/06/Screenshot-from-2024-06-15-10-05-33.webp)
 

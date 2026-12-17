@@ -11,12 +11,20 @@ import type {
 
 interface ShowcaseCarouselProps {
   items: ShowcaseItem[];
+  title?: string;
+  subtitle?: string;
+  sectionId?: string;
+  ctaHref?: string;
+  ctaLabel?: string;
+  carouselAriaLabel?: string;
 }
 
 const CATEGORY_LABEL: Record<ShowcaseCategory, string> = {
   policy: "Policy & Civic-Tech",
   engineering: "Engineering & AI Systems",
   publishing: "Web & Publishing",
+  plugins: "Developer Plugins",
+  cli: "Terminal Utilities",
 };
 
 const STATUS_LABEL: Record<ShowcaseStatus, string> = {
@@ -35,7 +43,19 @@ const STATUS_BADGE: Record<ShowcaseStatus, string> = {
   archived: "badge-ghost",
 };
 
-export function ShowcaseCarousel({ items }: ShowcaseCarouselProps) {
+function isExternalHref(href: string): boolean {
+  return /^https?:\/\//i.test(href);
+}
+
+export function ShowcaseCarousel({
+  items,
+  title = "Project Showcase",
+  subtitle = "Policy, engineering, and publishing work",
+  sectionId = "landing-showcase-title",
+  ctaHref = "/showcase",
+  ctaLabel = "View all in Showcase →",
+  carouselAriaLabel = "Project showcase carousel",
+}: ShowcaseCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
 
@@ -80,51 +100,86 @@ export function ShowcaseCarousel({ items }: ShowcaseCarouselProps) {
 
   return (
     <section
-      className="mt-12 border-t border-base-content/10 pt-10"
-      aria-labelledby="landing-showcase-title"
+      className="mx-auto mt-12 w-full max-w-4xl border-t border-base-content/10 pt-10"
+      aria-labelledby={sectionId}
     >
-      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+      <div className="reveal reveal-slow mb-5 flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h2 id="landing-showcase-title" className="text-3xl">
-            Project Showcase
+          <h2 id={sectionId} className="text-3xl">
+            {title}
           </h2>
           <p className="mt-1 text-sm text-base-content/70">
-            Slide {activeIndex + 1} of {items.length} · Policy, engineering, and
-            publishing work
+            Slide {activeIndex + 1} of {items.length} · {subtitle}
           </p>
         </div>
-        <Link href="/showcase" className="btn btn-sm btn-outline">
-          View all in Showcase →
+        <Link href={ctaHref} className="btn btn-sm btn-outline sheen-cta">
+          {ctaLabel}
         </Link>
       </div>
 
-      <div
-        ref={carouselRef}
-        className="carousel w-full rounded-box border border-base-content/15 bg-base-200/80"
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Project showcase carousel"
-        tabIndex={0}
-        onScroll={handleScroll}
-        onKeyDown={handleKeyDown}
-      >
-        {items.map((item, index) => (
-          <div
-            key={item.slug}
-            id={`slide-${item.slug}`}
-            className="carousel-item relative w-full flex-col"
+      <div className="reveal reveal-slow" data-tilt>
+        <div
+          ref={carouselRef}
+          data-tilt-surface
+          className="carousel w-full rounded-box border border-base-content/15 bg-base-200/80"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={carouselAriaLabel}
+          tabIndex={0}
+          onScroll={handleScroll}
+          onKeyDown={handleKeyDown}
+        >
+          {items.map((item, index) => (
+            <div
+              key={item.slug}
+              id={`${sectionId}-slide-${item.slug}`}
+              className="carousel-item relative w-full flex-col"
             role="group"
             aria-roledescription="slide"
             aria-label={`${item.title}, slide ${index + 1} of ${items.length}`}
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-base-content/10 bg-base-300/40 sm:aspect-video">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={item.thumbnail}
-                alt={`${item.title} preview`}
-                loading={index === 0 ? "eager" : "lazy"}
-                className="h-full w-full object-cover object-top"
-              />
+              {item.href ? (
+                isExternalHref(item.href) ? (
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block h-full w-full"
+                    aria-label={`Open ${item.title}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.thumbnail}
+                      alt={`${item.title} preview`}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </a>
+                ) : (
+                  <Link
+                    href={item.href}
+                    className="block h-full w-full"
+                    aria-label={`Open ${item.title}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.thumbnail}
+                      alt={`${item.title} preview`}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </Link>
+                )
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={item.thumbnail}
+                  alt={`${item.title} preview`}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  className="h-full w-full object-cover object-top"
+                />
+              )}
 
               <div className="pointer-events-none absolute left-3 right-3 top-1/2 flex -translate-y-1/2 transform justify-between sm:left-5 sm:right-5">
                 <button
@@ -171,9 +226,20 @@ export function ShowcaseCarousel({ items }: ShowcaseCarouselProps) {
 
               <div className="card-actions mt-4 flex-wrap items-center justify-end gap-2">
                 {item.href ? (
-                  <Link href={item.href} className="btn btn-sm btn-primary">
-                    Open
-                  </Link>
+                  isExternalHref(item.href) ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-sm btn-primary"
+                    >
+                      Open ↗
+                    </a>
+                  ) : (
+                    <Link href={item.href} className="btn btn-sm btn-primary">
+                      Open
+                    </Link>
+                  )
                 ) : null}
                 {item.repoUrl ? (
                   <a
@@ -192,6 +258,7 @@ export function ShowcaseCarousel({ items }: ShowcaseCarouselProps) {
             </div>
           </div>
         ))}
+        </div>
       </div>
     </section>
   );

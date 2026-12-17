@@ -29,6 +29,10 @@ const STATUS_BADGE: Record<ShowcaseStatus, string> = {
   archived: "badge-ghost",
 };
 
+function isExternalHref(href: string): boolean {
+  return /^https?:\/\//i.test(href);
+}
+
 export default function ShowcasePage() {
   return (
     <div className="content-panel">
@@ -42,10 +46,10 @@ export default function ShowcasePage() {
       </nav>
 
       <section aria-labelledby="showcase-title">
-        <h1 id="showcase-title" className="mb-4 text-balance">
+        <h1 id="showcase-title" className="reveal mb-4 text-balance">
           Showcase
         </h1>
-        <p className="text-base-content/70 mb-8">
+        <p className="reveal text-base-content/70 mb-8">
           Engineering and policy projects across the active workspace and
           external repositories, organized by domain.
         </p>
@@ -63,7 +67,7 @@ export default function ShowcasePage() {
                 aria-labelledby={`category-${category.id}`}
                 className="space-y-4"
               >
-                <div className="border-b border-base-content/10 pb-2">
+                <div className="reveal border-b border-base-content/10 pb-2">
                   <h2 id={`category-${category.id}`} className="text-2xl">
                     {category.title}
                   </h2>
@@ -76,16 +80,50 @@ export default function ShowcasePage() {
                   {items.map((item) => (
                     <article
                       key={item.slug}
-                      className="card project-card h-full min-w-0 overflow-hidden"
+                      className="card project-card reveal h-full min-w-0 overflow-hidden"
                     >
                       <figure className="relative aspect-video overflow-hidden border-b border-base-content/10 bg-base-300/40">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.thumbnail}
-                          alt={`${item.title} preview`}
-                          loading="lazy"
-                          className="h-full w-full object-cover object-top"
-                        />
+                        {item.href ? (
+                          isExternalHref(item.href) ? (
+                            <a
+                              href={item.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block h-full w-full"
+                              aria-label={`Open ${item.title}`}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={item.thumbnail}
+                                alt={`${item.title} preview`}
+                                loading="lazy"
+                                className="h-full w-full object-cover object-top"
+                              />
+                            </a>
+                          ) : (
+                            <Link
+                              href={item.href}
+                              className="block h-full w-full"
+                              aria-label={`Open ${item.title}`}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={item.thumbnail}
+                                alt={`${item.title} preview`}
+                                loading="lazy"
+                                className="h-full w-full object-cover object-top"
+                              />
+                            </Link>
+                          )
+                        ) : (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={item.thumbnail}
+                            alt={`${item.title} preview`}
+                            loading="lazy"
+                            className="h-full w-full object-cover object-top"
+                          />
+                        )}
                       </figure>
                       <div className="card-body min-w-0">
                         <div className="project-card-meta">
@@ -124,12 +162,23 @@ export default function ShowcasePage() {
 
                         <div className="card-actions mt-auto justify-end gap-2 pt-4">
                           {item.href ? (
-                            <Link
-                              href={item.href}
-                              className="btn btn-sm btn-primary"
-                            >
-                              Open
-                            </Link>
+                            isExternalHref(item.href) ? (
+                              <a
+                                href={item.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-sm btn-primary"
+                              >
+                                Open ↗
+                              </a>
+                            ) : (
+                              <Link
+                                href={item.href}
+                                className="btn btn-sm btn-primary"
+                              >
+                                Open
+                              </Link>
+                            )
                           ) : null}
                           {item.repoUrl ? (
                             <a

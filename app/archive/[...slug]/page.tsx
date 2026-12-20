@@ -15,7 +15,7 @@ function resolveArchiveUrl(url: string): string {
     return `/archive/${url.slice("/posts/".length)}`;
   }
   if (url === "/case-studies/geospatial-map-of-lobby-funders") {
-    return "/showcase";
+    return "/policy";
   }
   return url;
 }

@@ -5,7 +5,7 @@ I built [unixgreybeard.org](https://unixgreybeard.org) as a showcase because por
 ## Explore the site
 
 - [Articles](https://unixgreybeard.org/articles) is the table of contents for my technical writing. Start with the latest posts or pick a topic from the tag cloud.
-- [Showcase](https://unixgreybeard.org/showcase) collects engineering projects with screenshots, status, and links. There's a research tool for video transcripts, a set of interactive economic models, and a map of lobby funding.
+- [Policy](https://unixgreybeard.org/policy) collects public policy projects with screenshots, status, and links. There's a research tool for video transcripts, interactive economic models, and a map of lobby funding.
 - [Repos](https://unixgreybeard.org/repos) is a searchable catalog of my public GitHub repositories. Pinned repos appear first. You can filter the catalog by programming language.
 - [Archive](https://unixgreybeard.org/archive) brings back posts from develmonk.com and the earlier VitePress site. You'll find old machine notes, Linux how-tos, and the occasional detour into audio gear.
 - [Projects](https://unixgreybeard.org/projects) gives five pinned projects their own pages, with more room for details.

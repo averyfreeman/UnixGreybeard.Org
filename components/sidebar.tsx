@@ -3,6 +3,8 @@ import Image from "next/image";
 interface SidebarProps {
   articleCount: number;
   repoCount: number;
+  followers: number;
+  following: number;
 }
 
 const links = [
@@ -42,7 +44,7 @@ const links = [
     ),
   },
   {
-    href: "https://x.com/unixgreybeard",
+    href: "https://twitter.com/unixgreybeard",
     label: "Twitter",
     icon: (
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -52,10 +54,15 @@ const links = [
   },
 ];
 
-export function Sidebar({ articleCount, repoCount }: SidebarProps) {
+export function Sidebar({
+  articleCount,
+  repoCount,
+  followers,
+  following,
+}: SidebarProps) {
   return (
     <aside className="sidebar" aria-label="Profile sidebar">
-      <div className="avatar sidebar-avatar-wrap">
+      <div className="avatar sidebar-avatar-wrap reveal">
         <div>
           <Image
             src="/averyfreeman-avatar.webp"
@@ -69,7 +76,10 @@ export function Sidebar({ articleCount, repoCount }: SidebarProps) {
         </div>
       </div>
 
-      <section className="sidebar-profile" aria-labelledby="profile-title">
+      <section
+        className="sidebar-profile reveal"
+        aria-labelledby="profile-title"
+      >
         <h2 id="profile-title" className="sidebar-japanese" lang="ja">
           アブリーフリーマン
         </h2>
@@ -78,11 +88,13 @@ export function Sidebar({ articleCount, repoCount }: SidebarProps) {
 
         <div className="sidebar-follow" aria-label="GitHub profile statistics">
           <span>
-            <strong>6</strong> followers
+            <strong data-count={String(followers)}>{followers}</strong>{" "}
+            followers
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            <strong>17</strong> following
+            <strong data-count={String(following)}>{following}</strong>{" "}
+            following
           </span>
         </div>
 
@@ -102,14 +114,18 @@ export function Sidebar({ articleCount, repoCount }: SidebarProps) {
         </nav>
       </section>
 
-      <div className="sidebar-stats" aria-label="Profile statistics">
+      <div className="sidebar-stats reveal" aria-label="Profile statistics">
         <div className="sidebar-stat">
           <span className="sidebar-stat-label">Articles</span>
-          <span className="sidebar-stat-value">{articleCount}</span>
+          <span className="sidebar-stat-value" data-count={String(articleCount)}>
+            {articleCount}
+          </span>
         </div>
         <div className="sidebar-stat">
           <span className="sidebar-stat-label">Repositories</span>
-          <span className="sidebar-stat-value">{repoCount}</span>
+          <span className="sidebar-stat-value" data-count={String(repoCount)}>
+            {repoCount}
+          </span>
         </div>
       </div>
     </aside>

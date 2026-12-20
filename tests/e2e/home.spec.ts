@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("home page shows the title, showcase, and articles link in order", async ({
+test("home page shows the title, developer, policy, terminal, and articles link in order", async ({
   page,
 }) => {
   await page.goto("/");
@@ -8,39 +8,50 @@ test("home page shows the title, showcase, and articles link in order", async ({
   const title = page.getByRole("heading", {
     name: "Anyone who Demonstrates Persistence is Capable of Magic.",
   });
-  const showcase = page.getByRole("region", {
-    name: "Project Showcase",
-    exact: true,
+  const developer = page.getByRole("region", {
+    name: "Developer carousel",
+  });
+  const policy = page.getByRole("region", {
+    name: "Policy projects carousel",
+  });
+  const terminal = page.getByRole("region", {
+    name: "Terminal utilities carousel",
   });
   const articlesLink = page.getByRole("link", {
     name: "Open the articles table of contents",
   });
 
+  await expect(
+    page.getByText("§ 01 · AI Seeks Cure for Cancer"),
+  ).toBeVisible();
   await expect(title).toBeInViewport();
-  await expect(showcase).toBeVisible();
+  await expect(developer).toBeVisible();
+  await expect(policy).toBeVisible();
+  await expect(terminal).toBeVisible();
   await expect(articlesLink.locator("img")).toHaveAttribute(
     "src",
     /coffee-cup-icon/,
   );
-  const titleBottom = await title.evaluate(
-    (element) => element.getBoundingClientRect().bottom,
-  );
-  const showcaseBounds = await showcase.evaluate((element) => {
-    const { top, bottom } = element.getBoundingClientRect();
-    return { top, bottom };
+  const bounds = await page.evaluate(() => {
+    const box = (selector: string) => {
+      const element = document.querySelector(selector);
+      if (!element) return null;
+      const { top, bottom } = element.getBoundingClientRect();
+      return { top, bottom };
+    };
+    return {
+      title: box("#hero-title"),
+      developer: box("[aria-label='Developer carousel']"),
+      policy: box("[aria-label='Policy projects carousel']"),
+      terminal: box("[aria-label='Terminal utilities carousel']"),
+      articles: box("[aria-label='Open the articles table of contents']"),
+    };
   });
-  const linkTop = await articlesLink.evaluate(
-    (element) => element.getBoundingClientRect().top,
-  );
-  expect(showcaseBounds.top).toBeGreaterThan(titleBottom);
-  expect(linkTop).toBeGreaterThan(showcaseBounds.bottom);
+  expect(bounds.developer?.top).toBeGreaterThan(bounds.title?.bottom ?? 0);
+  expect(bounds.policy?.top).toBeGreaterThan(bounds.developer?.bottom ?? 0);
+  expect(bounds.terminal?.top).toBeGreaterThan(bounds.policy?.bottom ?? 0);
+  expect(bounds.articles?.top).toBeGreaterThan(bounds.terminal?.bottom ?? 0);
 
-  await expect(
-    page.getByRole("img", { name: "DJ diploma displayed on a desk" }),
-  ).toHaveCount(0);
-  await expect(
-    showcase.getByRole("img", { name: "UnixGreybeard.Org preview" }),
-  ).toHaveAttribute("src", "/dj_diploma.webp");
   await expect(
     page.getByRole("complementary", { name: "Profile sidebar" }),
   ).toContainText("アブリーフリーマン");
@@ -48,14 +59,88 @@ test("home page shows the title, showcase, and articles link in order", async ({
     page.getByRole("complementary", { name: "Profile sidebar" }),
   ).toContainText("averyfreeman · he/him");
 
-  await showcase.getByRole("button", { name: "Next project" }).first().click();
-  await expect(showcase.getByText(/^Slide 2 of /)).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: /AI Infrastructure and Developer Tools/,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: /Public Policy Development Accelerators/,
+    }),
+  ).toBeVisible();
+
+  await policy.getByRole("button", { name: "Next project" }).first().click();
+  await expect(page.getByText(/^Slide 2 of 6/)).toBeVisible();
 
   await articlesLink.click();
   await expect(page).toHaveURL(/\/articles$/);
   await expect(
     page.getByRole("heading", { name: "Articles", exact: true }),
   ).toBeVisible();
+});
+
+test("header navigation lists Developer before Policy", async ({ page }) => {
+  await page.goto("/");
+
+  const navLinks = page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link");
+  await expect(navLinks).toHaveText([
+    "Home",
+    "Articles",
+    "Developer",
+    "Policy",
+    "Repos",
+    "Archive",
+  ]);
+});
+
+test("developer page cards link to GitHub repositories", async ({ page }) => {
+  await page.goto("/developer");
+
+  await expect(
+    page.getByRole("heading", { name: "Developer", exact: true }),
+  ).toBeVisible();
+  const firstCard = page.locator(".project-card").first();
+  await expect(firstCard).toContainText("Owly Backend");
+  await expect(firstCard.locator("figure a")).toHaveAttribute(
+    "href",
+    "https://github.com/averyfreeman/owly-backend",
+  );
+  await expect(firstCard.getByRole("link", { name: "GitHub ↗" })).toHaveAttribute(
+    "href",
+    "https://github.com/averyfreeman/owly-backend",
+  );
+  await expect(page.locator(".project-card")).toHaveCount(15);
+});
+
+test("policy page links AI Search Articles to the site and GitHub", async ({
+  page,
+}) => {
+  await page.goto("/policy");
+
+  await expect(
+    page.getByRole("heading", {
+      name: /Public Policy Development Accelerators/,
+    }),
+  ).toBeVisible();
+  const articlesCard = page
+    .locator(".project-card")
+    .filter({ hasText: "AI Search Articles" });
+  await expect(articlesCard.locator("figure a")).toHaveAttribute(
+    "href",
+    "/articles",
+  );
+  await expect(
+    articlesCard.getByRole("link", { name: "Open", exact: true }),
+  ).toHaveAttribute("href", "/articles");
+  await expect(
+    articlesCard.getByRole("link", { name: "GitHub ↗" }),
+  ).toHaveAttribute(
+    "href",
+    "https://github.com/averyfreeman/Airflow-AI_Search-to-Blog-Article-Pipeline",
+  );
 });
 
 test("theme control switches between Catppuccin Mocha and Frappe", async ({
@@ -86,8 +171,10 @@ test("real frontmatter tags filter articles and article navigation works", async
   const tagLinks = page.locator(".tag-cloud-list a");
   expect(await tagLinks.count()).toBeGreaterThan(0);
   await tagLinks.first().click();
-  await expect(page).toHaveURL(/\/articles\?tag=/);
-  await expect(page.getByRole("link", { name: "Clear filter" })).toBeVisible();
+  await expect(page).toHaveURL(/\/articles\/tags\//);
+  await expect(
+    page.getByRole("link", { name: "← Back to all tags" }),
+  ).toBeVisible();
 
   const firstArticle = page.locator(".article-list-item > a").first();
   await firstArticle.click();

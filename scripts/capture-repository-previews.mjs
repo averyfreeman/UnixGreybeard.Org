@@ -11,8 +11,8 @@ import { parse } from 'yaml'
 import {
   fetchGithubRepositories,
   sortGithubRepositories
-} from './github-sync/github.js'
-import { repositoryPreviewSlug } from './github-sync/repository-previews.js'
+} from './github-sync/github.mjs'
+import { repositoryPreviewSlug } from './github-sync/repository-previews.mjs'
 
 const attributesPath = fileURLToPath(new URL('../data/user-attributes.yaml', import.meta.url))
 const defaultPreviewDirectory = fileURLToPath(new URL('../public/repository-previews/', import.meta.url))

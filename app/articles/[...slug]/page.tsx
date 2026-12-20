@@ -70,7 +70,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       </nav>
 
       <article>
-        <header className="article-header mb-8 border-b border-base-content/10 pb-6">
+        <header className="article-header reveal mb-8 border-b border-base-content/10 pb-6">
           <h1 className="text-balance">{article.title}</h1>
           <div className="text-base-content/60 mt-4 flex flex-wrap items-center gap-2 text-sm">
             {article.date ? (
@@ -90,7 +90,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </div>
         </header>
 
-        <div className="prose">
+        <div className="prose reveal">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             urlTransform={(url) => resolveArticleResourceUrl(article.slug, url)}

@@ -152,28 +152,99 @@
   }
 
   .reveal {
-    --reveal-delay: 0ms;
     --reveal-parallax: 0px;
-    --reveal-distance: 1.2rem;
-    opacity: 1;
-    transform: translate3d(0, var(--reveal-parallax), 0);
-    transition:
-      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .reveal.reveal-ready:not(.is-visible) {
+  [data-count] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-tilt] {
+    perspective: 1200px;
+  }
+
+  [data-tilt-surface] {
+    transform: rotateY(var(--px, 0deg)) rotateX(var(--py, 0deg));
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+}
+
+/* RTK-style scroll-triggered reveals, hero slide-in, and CTA sheen wipe */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
     opacity: 0;
-    transform: translate3d(
-      0,
-      calc(var(--reveal-distance) + var(--reveal-parallax)),
-      0
-    );
-    transition-delay: 0ms;
+    transform: translate3d(0, 16px, 0);
+    transition:
+      opacity 0.6s ease,
+      transform 0.6s ease;
   }
 
-  .reveal.is-visible {
-    transition-delay: var(--reveal-delay);
+  .reveal.reveal-slow {
+    transition:
+      opacity 1.2s ease,
+      transform 1.2s ease;
+  }
+
+  .reveal.reveal-left {
+    transform: translate3d(-22px, 0, 0);
+  }
+
+  .reveal.revealed {
+    opacity: 1;
+    transform: translate3d(0, var(--reveal-parallax, 0px), 0);
+  }
+
+  .sheen-cta {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .sheen-cta::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    left: -1px;
+    width: calc(100% + 36px);
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-primary) 26%, transparent) 0%,
+      color-mix(in oklab, var(--color-primary) 22%, transparent)
+        calc(100% - 36px),
+      color-mix(in oklab, var(--color-primary) 55%, var(--color-base-content))
+        calc(100% - 12px),
+      transparent 100%
+    );
+    transform: translateX(-103%);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .sheen-cta:hover::before,
+  .sheen-cta:focus-visible::before {
+    transform: translateX(0);
+  }
+
+  .sheen-cta.sheen::before {
+    animation: rtk-wipe 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+}
+
+@keyframes rtk-wipe {
+  0% {
+    transform: translateX(-103%);
+  }
+  42% {
+    transform: translateX(0);
+  }
+  58% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(103%);
   }
 }
 

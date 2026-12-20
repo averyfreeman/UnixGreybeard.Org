@@ -1,15 +1,15 @@
-// Fetches public GitHub repository metadata and writes data/repositories.js for the Repos page.
+// Fetches public GitHub repository metadata and writes data/repositories.mjs for the Repos page.
 // Run pnpm sync-repos to update the catalog and previews together.
 // Call writeRepositoryProjection() from another script to update the catalog on its own.
 
 import { readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
-import { fetchGithubRepositories } from './github-sync/github.js'
-import { projectPublicRepositories, serializeRepositoryProjection } from './github-sync/repository-projection.js'
+import { fetchGithubRepositories } from './github-sync/github.mjs'
+import { projectPublicRepositories, serializeRepositoryProjection } from './github-sync/repository-projection.mjs'
 
 const attributesPath = fileURLToPath(new URL('../data/user-attributes.yaml', import.meta.url))
-const projectionPath = fileURLToPath(new URL('../data/repositories.js', import.meta.url))
+const projectionPath = fileURLToPath(new URL('../data/repositories.mjs', import.meta.url))
 
 export async function writeRepositoryProjection({
   attributesFile = attributesPath,

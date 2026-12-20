@@ -37,10 +37,10 @@ export default function ProjectsPage() {
       </nav>
 
       <section aria-labelledby="projects-title">
-        <h1 id="projects-title" className="mb-4 text-balance">
+        <h1 id="projects-title" className="reveal mb-4 text-balance">
           Projects
         </h1>
-        <p className="text-base-content/70 mb-6">
+        <p className="reveal text-base-content/70 mb-6">
           Five pinned repositories that are not forks. Each profile is loaded
           from a Markdown or MDX file in the top-level projects directory.
         </p>
@@ -53,7 +53,7 @@ export default function ProjectsPage() {
 
         <div className="project-grid">
           {projects.map((project) => (
-            <article key={project.slug} className="card project-card">
+            <article key={project.slug} className="card project-card reveal">
               <div className="card-body">
                 <div className="project-card-meta">
                   <span className="badge badge-outline">

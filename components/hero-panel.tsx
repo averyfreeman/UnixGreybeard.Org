@@ -21,21 +21,37 @@ export function HeroPanel({
 }: HeroPanelProps) {
   return (
     <section className="hero-panel" aria-labelledby="hero-title">
-      <Reveal className="hero-content" parallax={16}>
-        <p className="hero-eyebrow">§ 01 · Persistence as a practice</p>
+      <Reveal className="hero-content" parallax={16} variant="left">
+        <p className="hero-eyebrow reveal reveal-left">
+          § 01 · AI Seeks Cure for Cancer
+        </p>
         <h1 id="hero-title" className="hero-title">
-          <span>Anyone who</span>
-          <span className="hero-title-accent">Demonstrates Persistence</span>
-          <span>is Capable of Magic.</span>
+          <span className="reveal reveal-left">Anyone who</span>
+          <span className="hero-title-accent reveal reveal-left">
+            Demonstrates Persistence
+          </span>
+          <span className="reveal reveal-left">is Capable of Magic.</span>
         </h1>
+        <figure className="reveal reveal-left mx-auto mt-5 max-w-2xl text-center">
+          <blockquote className="text-base italic text-base-content/80">
+            &quot;Sufficiently advanced technology is indistinguishable.&quot;
+          </blockquote>
+          <figcaption className="mt-2 text-sm text-base-content/65">
+            Arthur C. Clarke, <cite>Profiles of the Future</cite> (1973).
+          </figcaption>
+        </figure>
       </Reveal>
 
       {children}
 
-      <p className="hero-subtitle">{subtitle}</p>
+      <p className="hero-subtitle reveal reveal-left">{subtitle}</p>
 
-      <div className="toc-card-wrap">
-        <Link href={ctaHref} className="toc-card" aria-label={ctaLabel}>
+      <div className="toc-card-wrap reveal">
+        <Link
+          href={ctaHref}
+          className="toc-card sheen-cta"
+          aria-label={ctaLabel}
+        >
           <Image
             src={ctaImageSrc}
             alt=""

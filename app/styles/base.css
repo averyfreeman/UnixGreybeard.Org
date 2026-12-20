@@ -1,6 +1,7 @@
 @layer base {
   html {
     min-width: 320px;
+    overflow-x: clip;
     scroll-behavior: smooth;
     background: var(--color-base-100);
     -webkit-text-size-adjust: 100%;
@@ -8,6 +9,7 @@
 
   body {
     min-width: 320px;
+    overflow-x: clip;
     font-family: var(--font-sans);
     font-synthesis: none;
     text-rendering: optimizeLegibility;

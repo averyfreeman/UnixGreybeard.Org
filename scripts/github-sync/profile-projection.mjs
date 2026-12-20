@@ -74,18 +74,23 @@ export function projectGithubProfile(profile) {
 export function mergeMissingGithubFields(existingGithub, projectedGithub) {
   const current = isRecord(existingGithub) ? { ...existingGithub } : {}
   const additions = {}
+  const updates = {}
 
   for (const field of SUPPORTED_GITHUB_FIELDS) {
-    if (Object.hasOwn(current, field)) continue
-
     const value = projectedGithub?.[field]
     if (value === undefined || value === null || value === '') continue
-    additions[field] = value
+
+    if (!Object.hasOwn(current, field)) {
+      additions[field] = value
+    } else if (NUMERIC_FIELDS.has(field) && current[field] !== value) {
+      updates[field] = value
+    }
   }
 
   return {
-    github: { ...current, ...additions },
+    github: { ...current, ...additions, ...updates },
     addedFields: Object.keys(additions),
-    changed: Object.keys(additions).length > 0
+    updatedFields: Object.keys(updates),
+    changed: Object.keys(additions).length > 0 || Object.keys(updates).length > 0
   }
 }

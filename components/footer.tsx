@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GoSquirrel } from "react-icons/go";
 
 export function Footer() {
   return (
@@ -8,15 +9,20 @@ export function Footer() {
           <Link href="/" className="footer-brand">
             unixgreybeard.org
           </Link>
-          <p className="footer-note">
-            Systemic process thought-squirrels.
+          <p className="footer-note inline-flex items-center gap-1.5">
+            <span>Systemic process-squirrels</span>
+            <GoSquirrel
+              className="inline-block size-5 shrink-0"
+              aria-hidden="true"
+            />
           </p>
         </div>
 
         <div className="footer-meta">
           <nav className="footer-links" aria-label="Footer navigation">
             <Link href="/articles">Articles</Link>
-            <Link href="/showcase">Showcase</Link>
+            <Link href="/developer">Developer</Link>
+            <Link href="/policy">Policy</Link>
             <Link href="/repos">Repos</Link>
             <Link href="/archive">Archive</Link>
             <Link
@@ -34,11 +40,11 @@ export function Footer() {
               LinkedIn
             </Link>
             <Link
-              href="https://x.com/unixgreybeard"
+              href="https://twitter.com/unixgreybeard"
               target="_blank"
               rel="noopener noreferrer"
             >
-              X
+              Twitter
             </Link>
           </nav>
 

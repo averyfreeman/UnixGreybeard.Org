@@ -25,11 +25,11 @@ export default function ReposPage() {
       </nav>
 
       <section aria-labelledby="repos-title">
-        <h1 id="repos-title" className="mb-4 text-balance">
+        <h1 id="repos-title" className="reveal mb-4 text-balance">
           Repositories
         </h1>
-        <p className="text-base-content/70 mb-6">
-          Browse {all.length} public GitHub repositories
+        <p className="reveal text-base-content/70 mb-6">
+          Browse <strong data-count={String(all.length)}>{all.length}</strong> public GitHub repositories
           {generatedAt ? ` · synced ${generatedAt.slice(0, 10)}` : ""}.
         </p>
 

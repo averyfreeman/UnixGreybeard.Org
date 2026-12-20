@@ -1,4 +1,4 @@
-import { filterPublicGithubRepositories, sortGithubRepositories } from './github.js'
+import { filterPublicGithubRepositories, sortGithubRepositories } from './github.mjs'
 
 const PROJECTED_REPOSITORY_FIELDS = [
   'id',
@@ -11,6 +11,8 @@ const PROJECTED_REPOSITORY_FIELDS = [
   'topics',
   'stargazers_count',
   'forks_count',
+  'size',
+  'pushed_at',
   'updated_at',
   'archived',
   'fork'
@@ -34,7 +36,7 @@ export function projectPublicRepository(repository) {
         : []]
     }
 
-    if (['id', 'stargazers_count', 'forks_count'].includes(field)) {
+    if (['id', 'stargazers_count', 'forks_count', 'size'].includes(field)) {
       return [field, optionalNumber(repository[field])]
     }
 

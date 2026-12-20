@@ -1,32 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-type RevealOptions = {
-  element: Element;
-  onVisible: () => void;
-};
-
-const visibilityTargets = new Map<Element, RevealOptions>();
 const parallaxTargets = new Map<HTMLElement, number>();
-let visibilityObserver: IntersectionObserver | null = null;
 let parallaxFrame: number | null = null;
-
-function getVisibilityObserver() {
-  if (visibilityObserver) return visibilityObserver;
-
-  visibilityObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        visibilityTargets.get(entry.target)?.onVisible();
-      }
-    },
-    { threshold: 0.08, rootMargin: "0px 0px -8% 0px" },
-  );
-
-  return visibilityObserver;
-}
 
 function updateParallax() {
   parallaxFrame = null;
@@ -71,57 +48,43 @@ export function Reveal({
   className = "",
   delay = 0,
   parallax = 0,
+  variant = "up",
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
   parallax?: number;
+  variant?: "up" | "left";
 }) {
   const elementRef = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  const [motionReady, setMotionReady] = useState(false);
 
   useEffect(() => {
     const element = elementRef.current;
-    if (!element) return;
+    if (!element || !parallax) return;
 
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const readyFrame = window.requestAnimationFrame(() => {
-      setMotionReady(true);
-      if (reducedMotion) setVisible(true);
-    });
+    if (reducedMotion) return;
 
-    if (reducedMotion) {
-      return () => window.cancelAnimationFrame(readyFrame);
-    }
-
-    const observer = getVisibilityObserver();
-    const onVisible = () => {
-      setVisible(true);
-      observer.unobserve(element);
-      visibilityTargets.delete(element);
-    };
-
-    visibilityTargets.set(element, { element, onVisible });
-    observer.observe(element);
-
-    if (parallax) addParallaxTarget(element, parallax);
-
+    addParallaxTarget(element, parallax);
     return () => {
-      window.cancelAnimationFrame(readyFrame);
-      observer.unobserve(element);
-      visibilityTargets.delete(element);
-      if (parallax) removeParallaxTarget(element);
+      removeParallaxTarget(element);
     };
   }, [parallax]);
+
+  const variantClass = variant === "left" ? "reveal-left" : "";
 
   return (
     <div
       ref={elementRef}
-      className={`reveal ${motionReady ? "reveal-ready" : ""} ${visible ? "is-visible" : ""} ${className}`}
-      style={{ "--reveal-delay": `${delay}ms` } as React.CSSProperties}
+      className={`reveal ${variantClass} ${className}`.trim()}
+      data-reveal-delay={delay ? String(delay) : undefined}
+      style={
+        delay
+          ? ({ transitionDelay: `${delay}ms` } as React.CSSProperties)
+          : undefined
+      }
     >
       {children}
     </div>

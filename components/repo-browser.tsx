@@ -10,7 +10,7 @@ interface RepoBrowserProps {
 
 function RepoCard({ repo }: { repo: SyncedRepository }) {
   return (
-    <article className="card project-card h-full min-w-0 overflow-hidden">
+    <article className="card project-card reveal h-full min-w-0 overflow-hidden">
       {repo.previewImage ? (
         <figure className="relative aspect-video overflow-hidden border-b border-base-content/10 bg-base-300/40">
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,5 +1,3 @@
-# GitHub identity and optional GitHub-profile overrides only.
-# Edit portfolio and site copy in docs/content/site-content.yaml.
 github:
   username: averyfreeman
   name: Avery Freeman
@@ -8,7 +6,7 @@ github:
   blog: https://unixgreybeard.org
   company: unixgreybeard.org
   location: Seattle, WA
-  publicRepositories: 57
+  publicRepositories: 128
   followers: 6
-  following: 18
+  following: 22
   profileUrl: https://github.com/averyfreeman

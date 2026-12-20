@@ -1,6 +1,12 @@
+import { DeveloperCarousel } from "@/components/developer-carousel";
 import { HeroPanel } from "@/components/hero-panel";
 import { ShowcaseCarousel } from "@/components/showcase-carousel";
-import { SHOWCASE_ITEMS } from "@/lib/showcase";
+import { TerminalUtilitiesCarousel } from "@/components/terminal-utilities-carousel";
+import {
+  DEVELOPER_ITEMS,
+  POLICY_ITEMS,
+  TERMINAL_UTILITY_ITEMS,
+} from "@/lib/showcase";
 
 export default function Home() {
   return (
@@ -10,7 +16,11 @@ export default function Home() {
       ctaLabel="Open the articles table of contents"
       ctaImageSrc="/coffee-cup-icon.webp"
     >
-      <ShowcaseCarousel items={SHOWCASE_ITEMS} />
+      <div className="space-y-6">
+        <DeveloperCarousel items={DEVELOPER_ITEMS} />
+        <ShowcaseCarousel items={POLICY_ITEMS} />
+        <TerminalUtilitiesCarousel items={TERMINAL_UTILITY_ITEMS} />
+      </div>
     </HeroPanel>
   );
 }

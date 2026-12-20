@@ -6,11 +6,11 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse, stringify } from 'yaml'
-import { fetchGithubProfile } from './github-sync/github.js'
+import { fetchGithubProfile } from './github-sync/github.mjs'
 import {
   mergeMissingGithubFields,
   projectGithubProfile
-} from './github-sync/profile-projection.js'
+} from './github-sync/profile-projection.mjs'
 
 const attributesPath = fileURLToPath(new URL('../data/user-attributes.yaml', import.meta.url))
 
@@ -29,6 +29,7 @@ export function syncGithubProfileAttributes(document, profile) {
   return {
     document: { ...document, github: merged.github },
     addedFields: merged.addedFields,
+    updatedFields: merged.updatedFields,
     changed: merged.changed
   }
 }
@@ -47,9 +48,11 @@ export async function syncProfile({
 
   if (result.changed) {
     await writeFile(filePath, stringify(result.document), 'utf8')
-    console.log('Added missing GitHub profile fields to data/user-attributes.yaml.')
+    console.log(
+      `Synced data/user-attributes.yaml (added: ${result.addedFields.length}, updated: ${result.updatedFields.length}).`
+    )
   } else {
-    console.log('No missing GitHub profile fields to add.')
+    console.log('GitHub profile attributes are already up to date.')
   }
 
   return result

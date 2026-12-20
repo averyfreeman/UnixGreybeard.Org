@@ -327,7 +327,9 @@
 
   .hero-subtitle {
     max-width: 38ch;
-    margin-top: 1.35rem;
+    margin-top: 2rem;
+    margin-inline: auto;
+    text-align: center;
     color: var(--ctp-subtext-1);
     font-family: var(--font-serif);
     font-size: clamp(1.2rem, 2.1vw, 1.75rem);
@@ -337,6 +339,8 @@
 
   .toc-card-wrap {
     margin-top: 1.5rem;
+    display: flex;
+    justify-content: center;
   }
 
   .toc-card {
@@ -479,6 +483,7 @@
     grid-column: 1 / -1;
     grid-row: 2;
     justify-content: flex-start;
+    flex-wrap: wrap;
     width: 100%;
     padding-top: 0.35rem;
     border-top: 1px solid

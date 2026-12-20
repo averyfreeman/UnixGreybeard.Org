@@ -49,18 +49,21 @@ export default async function TagSectionPage({ params }: TagSectionPageProps) {
       </nav>
 
       <section aria-labelledby="tag-section-title">
-        <h1 id="tag-section-title" className="mb-4 text-balance">
+        <h1 id="tag-section-title" className="reveal mb-4 text-balance">
           {section.tag}
         </h1>
-        <p className="text-base-content/70 mb-6">
-          Showing <strong>{section.articles.length}</strong>{" "}
+        <p className="reveal text-base-content/70 mb-6">
+          Showing{" "}
+          <strong data-count={String(section.articles.length)}>
+            {section.articles.length}
+          </strong>{" "}
           {section.articles.length === 1 ? "article" : "articles"} in{" "}
           <span className="badge badge-outline">{section.tag}</span>
         </p>
 
         <ol className="article-list">
           {section.articles.map((article) => (
-            <li key={article.slug} className="article-list-item">
+            <li key={article.slug} className="article-list-item reveal">
               <Link href={`/articles/${article.slug}`}>{article.title}</Link>
               <div className="article-meta">
                 {article.date ? <time>{article.date}</time> : null}

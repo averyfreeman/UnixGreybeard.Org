@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { repositoryProjection } from "@/data/repositories";
+import { repositoryProjection } from "@/data/repositories.mjs";
 
 export type SyncedRepository = {
   id: number;
@@ -14,6 +14,8 @@ export type SyncedRepository = {
   topics: string[];
   stargazers_count: number;
   forks_count: number;
+  size: number;
+  pushed_at: string;
   updated_at: string;
   archived: boolean;
   fork: boolean;

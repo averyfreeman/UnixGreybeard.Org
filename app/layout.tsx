@@ -7,9 +7,11 @@ import "@fontsource/libre-barcode-128-text";
 import "@fontsource/rubik-dirt";
 
 import { Header } from "@/components/header";
+import { RevealRuntime } from "@/components/reveal-runtime";
 import { Sidebar } from "@/components/sidebar";
 import { Footer } from "@/components/footer";
 import { getArticleCount } from "@/lib/articles";
+import { getProfileStats } from "@/lib/profile";
 import { getRepositoryCount } from "@/lib/repositories";
 import "./globals.css";
 
@@ -49,7 +51,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const articleCount = getArticleCount();
-  const repoCount = getRepositoryCount();
+  const profileStats = getProfileStats();
+  const repoCount = Math.max(
+    getRepositoryCount(),
+    profileStats.publicRepositories,
+  );
 
   return (
     <html
@@ -67,10 +73,16 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full bg-base-100 text-base-content">
+        <RevealRuntime />
         <Header />
         <div className="site-shell">
           <main className="main-content">{children}</main>
-          <Sidebar articleCount={articleCount} repoCount={repoCount} />
+          <Sidebar
+            articleCount={articleCount}
+            repoCount={repoCount}
+            followers={profileStats.followers}
+            following={profileStats.following}
+          />
         </div>
         <Footer />
       </body>

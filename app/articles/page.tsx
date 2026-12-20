@@ -31,15 +31,15 @@ export default function ArticlesPage() {
       </nav>
 
       <section aria-labelledby="toc-title">
-        <h1 id="toc-title" className="mb-4 text-balance">
+        <h1 id="toc-title" className="reveal mb-4 text-balance">
           Articles
         </h1>
-        <p className="text-base-content/70 mb-6">
-          Browse {articles.length} articles by tag
+        <p className="reveal text-base-content/70 mb-6">
+          Browse <strong data-count={String(articles.length)}>{articles.length}</strong> articles by tag
         </p>
 
         {allTags.length > 0 && (
-          <section aria-labelledby="tag-cloud-title" className="mb-10">
+          <section aria-labelledby="tag-cloud-title" className="reveal mb-10">
             <h2 id="tag-cloud-title" className="text-xl">
               Tags
             </h2>
@@ -67,14 +67,14 @@ export default function ArticlesPage() {
 
         {recentArticles.length > 0 && (
           <section aria-labelledby="recent-articles-title">
-            <h2 id="recent-articles-title" className="mb-4 text-2xl">
+            <h2 id="recent-articles-title" className="reveal mb-4 text-2xl">
               Recent Articles
             </h2>
             <div className="recent-articles-grid">
               {recentArticles.map((article) => (
                 <article
                   key={article.slug}
-                  className="card project-card h-full min-w-0"
+                  className="card project-card reveal h-full min-w-0"
                 >
                   <div className="card-body min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

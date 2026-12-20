@@ -24,17 +24,17 @@ export default function ArchivePage() {
       </nav>
 
       <section aria-labelledby="archive-title">
-        <h1 id="archive-title" className="mb-4 text-balance">
+        <h1 id="archive-title" className="reveal mb-4 text-balance">
           Archive
         </h1>
-        <p className="text-base-content/70 mb-6">
-          Browse {posts.length} historic blog articles from the develmonk.com
+        <p className="reveal text-base-content/70 mb-6">
+          Browse <strong data-count={String(posts.length)}>{posts.length}</strong> historic blog articles from the develmonk.com
           archive.
         </p>
 
         <ol className="article-list">
           {posts.map((post) => (
-            <li key={post.slug} className="article-list-item">
+            <li key={post.slug} className="article-list-item reveal">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                 {post.thumbnail ? (
                   <Link
